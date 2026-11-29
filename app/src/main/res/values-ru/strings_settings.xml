@@ -648,7 +648,7 @@
     <string name="unison_title">Unison</string>
     <string name="unison_summary">Отправлять скопированное на другие устройства и показывать скопированное там на полосе подсказок</string>
     <string name="unison_status_missing">Unison не установлен</string>
-    <string name="unison_status_refused">Unison не принимает клавиатуру: оба приложения должны быть подписаны одним ключом</string>
+    <string name="unison_status_refused">Unison подписан неизвестным ключом</string>
     <string name="unison_note">Скопированное из полей паролей, приватных полей и помеченное как секретное никогда не отправляется. Синхронизацию можно приостановить в панели буфера обмена на клавиатуре.</string>
     <string name="swipe_log_title">Журнал свободного набора</string>
     <string name="swipe_log_link_on">Запись включена (%1$d)</string>

@@ -112,9 +112,6 @@ internal class UnisonControl(
             }
         }
         client.onPublishResult = { result ->
-            if (result.code != BridgeContract.PUBLISH_ACCEPTED) {
-                Log.w(TAG, "Unison did not take a copy of ${result.mime}: code ${result.code}")
-            }
             if (result.code == BridgeContract.PUBLISH_PAUSED && !paused) {
                 paused = true
                 host.onChanged()
@@ -145,8 +142,9 @@ internal class UnisonControl(
     override fun sync() {
         if (!prefs.enabled) {
             missingReported = false
-            if (client.connected || items.isNotEmpty()) {
-                client.unbind()
+            val hadConnectionOrItems = client.connected || items.isNotEmpty()
+            client.unbind()
+            if (hadConnectionOrItems) {
                 items.clear()
                 host.onChanged()
             }

@@ -18,6 +18,7 @@ import app.unison.bridge.IPublishCallback
 import app.unison.bridge.IUnisonBridge
 import app.unison.bridge.IUnisonBridgeListener
 import app.unison.bridge.PublishResult
+import ru.tinyops.android.vboard.diagnostics.AppLog
 import java.io.IOException
 import java.io.InputStream
 import java.util.concurrent.ExecutorService
@@ -29,6 +30,7 @@ import java.util.concurrent.Executors
  */
 internal class UnisonBridgeClient(
     private val context: Context,
+    private val io: ExecutorService = Executors.newSingleThreadExecutor(),
 ) {
     /** An item copied on another device. */
     var onItem: ((ClipSummary) -> Unit)? = null
@@ -43,7 +45,6 @@ internal class UnisonBridgeClient(
     var onPublishResult: ((PublishResult) -> Unit)? = null
 
     private val main = Handler(Looper.getMainLooper())
-    private val io: ExecutorService = Executors.newSingleThreadExecutor()
     private val writer: ExecutorService = Executors.newSingleThreadExecutor()
 
     @Volatile
@@ -70,7 +71,12 @@ internal class UnisonBridgeClient(
         object : IPublishCallback.Stub() {
             override fun onPublishResult(result: PublishResult?) {
                 result ?: return
-                main.post { onPublishResult?.invoke(result) }
+                main.post {
+                    if (result.code != BridgeContract.PUBLISH_ACCEPTED) {
+                        AppLog.error(TAG, "Unison refused a publish: code ${result.code}")
+                    }
+                    onPublishResult?.invoke(result)
+                }
             }
         }
 
@@ -100,18 +106,18 @@ internal class UnisonBridgeClient(
             override fun onNullBinding(name: ComponentName?) = unbind()
         }
 
-    /** Binds to Unison when it is installed; false when it is not or refuses this app. */
+    /** Binds only to an installed Unison with a trusted signing certificate. */
     fun bind(): Boolean {
         if (bound) return true
-        if (!UnisonAvailability.installed(context)) return false
+        if (UnisonAvailability.of(context) != UnisonAvailability.READY) return false
         val intent =
             Intent(BridgeContract.ACTION_BIND)
                 .setComponent(ComponentName(BridgeContract.PACKAGE, BridgeContract.SERVICE_CLASS))
         bound =
             try {
                 context.bindService(intent, connection, Context.BIND_AUTO_CREATE)
-            } catch (e: SecurityException) {
-                Log.w(TAG, "Unison does not allow the keyboard to connect: ${e.message}")
+            } catch (_: SecurityException) {
+                AppLog.error(TAG, "Unison does not allow the keyboard to connect")
                 false
             }
         return bound
@@ -126,6 +132,8 @@ internal class UnisonBridgeClient(
                 service.unregisterListener(listener)
             } catch (e: RemoteException) {
                 Log.w(TAG, "Removing the listener from Unison failed: ${e.message}")
+            } catch (_: SecurityException) {
+                AppLog.error(TAG, "Unison refused to remove the listener")
             }
         }
         drop()
@@ -210,9 +218,10 @@ internal class UnisonBridgeClient(
                     ByteArray(0)
                 } catch (e: RemoteException) {
                     Log.w(TAG, "Unison stopped while an item was read: ${e.message}")
+                    reconnectAfterFailure(service)
                     null
-                } catch (e: SecurityException) {
-                    Log.w(TAG, "Unison refused to give the item: ${e.message}")
+                } catch (_: SecurityException) {
+                    AppLog.error(TAG, "Unison refused to give the item")
                     null
                 }
             main.post { onContent(content) }
@@ -230,12 +239,12 @@ internal class UnisonBridgeClient(
             } catch (e: RemoteException) {
                 Log.w(TAG, "Unison did not report its version: ${e.message}")
                 return false
-            } catch (e: SecurityException) {
-                Log.w(TAG, "Unison refuses the keyboard, the apps are signed with different keys: ${e.message}")
+            } catch (_: SecurityException) {
+                AppLog.error(TAG, "Unison refused the bridge handshake")
                 return false
             }
         if (version < BridgeContract.FIRST_PROTOCOL_VERSION) {
-            Log.w(TAG, "This version of Unison does not serve the keyboard")
+            AppLog.error(TAG, "Unison bridge protocol version $version is not supported")
             return false
         }
         reportsResults = version >= BridgeContract.PUBLISH_RESULTS_VERSION
@@ -245,13 +254,13 @@ internal class UnisonBridgeClient(
         } catch (e: RemoteException) {
             Log.w(TAG, "Subscribing to Unison failed: ${e.message}")
             false
-        } catch (e: SecurityException) {
-            Log.w(TAG, "Unison refuses the keyboard: ${e.message}")
+        } catch (_: SecurityException) {
+            AppLog.error(TAG, "Unison refused the bridge listener")
             false
         }
     }
 
-    /** Runs [block] on the background thread with the service; a failed call drops the connection. */
+    /** Runs [block] on the background thread with the service; a lost binder triggers a new connection. */
     private fun call(block: (IUnisonBridge) -> Unit) {
         val service = bridge ?: return
         if (io.isShutdown) return
@@ -260,11 +269,15 @@ internal class UnisonBridgeClient(
                 block(service)
             } catch (e: RemoteException) {
                 Log.w(TAG, "A call into Unison failed: ${e.message}")
-                main.post { if (bridge === service) drop() }
-            } catch (e: SecurityException) {
-                Log.w(TAG, "Unison refused a call: ${e.message}")
+                reconnectAfterFailure(service)
+            } catch (_: SecurityException) {
+                AppLog.error(TAG, "Unison refused a bridge call")
             }
         }
+    }
+
+    private fun reconnectAfterFailure(service: IUnisonBridge) {
+        main.post { if (bridge === service) rebind() }
     }
 
     private fun drop() {
