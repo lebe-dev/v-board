@@ -75,6 +75,7 @@ class BridgeSigningPackageManager : ShadowApplicationPackageManager() {
         )
     }
 
+    @Suppress("ProtectedMemberInFinalClass") // Robolectric invokes the shadow through the class hierarchy.
     @Implementation
     protected fun hasSigningCertificate(
         pkg: String,
