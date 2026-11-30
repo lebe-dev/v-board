@@ -55,6 +55,8 @@
     <string name="theme_dieter">Dieter</string>
     <string name="theme_sky_castle">Небесный замок</string>
     <string name="theme_under_castle">Под замком</string>
+    <string name="theme_black_sharks">Чёрные акулы</string>
+    <string name="theme_sharks">Акулы</string>
     <string name="theme_selected">Выбрана</string>
     <string name="theme_expand">Показать группу</string>
     <string name="theme_collapse">Скрыть группу</string>

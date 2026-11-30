@@ -55,6 +55,8 @@
     <string name="theme_dieter">Dieter</string>
     <string name="theme_sky_castle">Sky Castle</string>
     <string name="theme_under_castle">Under Castle</string>
+    <string name="theme_black_sharks">Black Sharks</string>
+    <string name="theme_sharks">Sharks</string>
     <string name="theme_selected">Selected</string>
     <string name="theme_expand">Show the group</string>
     <string name="theme_collapse">Hide the group</string>

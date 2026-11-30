@@ -110,6 +110,8 @@ object KeyboardThemes {
     const val DIETER = "dieter"
     const val SKY_CASTLE = "sky-castle"
     const val UNDER_CASTLE = "under-castle"
+    const val BLACK_SHARKS = "black-sharks"
+    const val SHARKS = "sharks"
 
     private const val PREFS = "keyboard"
     private const val PREF_THEME = "theme"
@@ -144,6 +146,8 @@ object KeyboardThemes {
             fixed(DIETER, R.string.theme_dieter, dieterLight, dieterDark),
             fixed(SKY_CASTLE, R.string.theme_sky_castle, skyCastleLight, skyCastleDark),
             fixed(UNDER_CASTLE, R.string.theme_under_castle, underCastleLight, underCastleDark),
+            fixed(BLACK_SHARKS, R.string.theme_black_sharks, blackSharksLight, blackSharksDark),
+            fixed(SHARKS, R.string.theme_sharks, sharksLight, sharksDark),
         )
     }
 
@@ -531,5 +535,69 @@ object KeyboardThemes {
             divider = 0xFF3F68F2.toInt(),
             stripIcon = 0xFF8FB4FF.toInt(),
             shadow = Color.BLACK,
+        )
+
+    /** Grey-green water with foam keys and the black silhouette of a shark on the action key. */
+    private val blackSharksLight =
+        KeyboardPalette.of(
+            background = 0xFFC2D0CE.toInt(),
+            key = 0xFFEEF2EF.toInt(),
+            functionKey = 0xFF97AEAD.toInt(),
+            actionKey = 0xFF15171B.toInt(),
+            actionIcon = 0xFFEEF2EF.toInt(),
+            label = 0xFF141A1C.toInt(),
+            hint = 0xFF3C5353.toInt(),
+            trail = 0xFF364D4D.toInt(),
+            divider = 0xFF607575.toInt(),
+            stripIcon = 0xFF2B3E3F.toInt(),
+            shadow = 0xFF15171B.toInt(),
+        )
+
+    /** Deep blue-green water with foam on the action key. */
+    private val blackSharksDark =
+        KeyboardPalette.of(
+            background = 0xFF141D1E.toInt(),
+            key = 0xFF233233.toInt(),
+            functionKey = 0xFF344A4A.toInt(),
+            actionKey = 0xFFAFB3A3.toInt(),
+            actionIcon = 0xFF141D1E.toInt(),
+            label = 0xFFE6ECEA.toInt(),
+            hint = 0xFF8FA7A6.toInt(),
+            trail = 0xFFAFB3A3.toInt(),
+            divider = 0xFF4A6263.toInt(),
+            stripIcon = 0xFF9EB3B2.toInt(),
+            shadow = 0xFF060809.toInt(),
+        )
+
+    /** Shallow water with warm grey keys and foam on the action key. */
+    private val sharksLight =
+        KeyboardPalette.of(
+            background = 0xFFD6DED9.toInt(),
+            key = 0xFFF2F6F3.toInt(),
+            functionKey = 0xFFC9BEC4.toInt(),
+            actionKey = 0xFFAFB3A3.toInt(),
+            actionIcon = 0xFF15171B.toInt(),
+            label = 0xFF15171B.toInt(),
+            hint = 0xFF4A5A58.toInt(),
+            trail = 0xFF364D4D.toInt(),
+            divider = 0xFF607575.toInt(),
+            stripIcon = 0xFF2B3E3F.toInt(),
+            shadow = 0xFF15171B.toInt(),
+        )
+
+    /** Murky water with near-black keys and warm plum service keys. */
+    private val sharksDark =
+        KeyboardPalette.of(
+            background = 0xFF324646.toInt(),
+            key = 0xFF15171B.toInt(),
+            functionKey = 0xFF261E24.toInt(),
+            actionKey = 0xFFAFB3A3.toInt(),
+            actionIcon = 0xFF15171B.toInt(),
+            label = 0xFFE6ECEA.toInt(),
+            hint = 0xFF869E9D.toInt(),
+            trail = 0xFFAFB3A3.toInt(),
+            divider = 0xFF607575.toInt(),
+            stripIcon = 0xFFD4DDD9.toInt(),
+            shadow = 0xFF08090B.toInt(),
         )
 }
