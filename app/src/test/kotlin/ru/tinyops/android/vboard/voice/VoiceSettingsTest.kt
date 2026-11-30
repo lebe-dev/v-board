@@ -10,6 +10,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import ru.tinyops.android.vboard.core.voice.AutoStop
 import ru.tinyops.android.vboard.core.voice.EnhancementEffort
 import ru.tinyops.android.vboard.core.voice.EnhancementThreshold
 import ru.tinyops.android.vboard.core.voice.PauseLength
@@ -34,6 +35,7 @@ class VoiceSettingsTest {
         assertEquals(PauseLength.AUTO, prefs.pause)
         assertEquals(RecordingMode.AFTER_PAUSE, prefs.recordingMode)
         assertTrue(prefs.keepScreenOn)
+        assertEquals(AutoStop.MINUTES_15, prefs.autoStop)
         assertTrue(prefs.voiceEnabled)
         assertTrue(prefs.dictionaryEnabled)
         assertFalse(prefs.enhancementReady)

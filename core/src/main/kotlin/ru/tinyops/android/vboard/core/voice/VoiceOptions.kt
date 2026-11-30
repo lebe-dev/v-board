@@ -136,7 +136,7 @@ enum class AutoStop(
     ;
 
     companion object {
-        val DEFAULT = HOUR_1
+        val DEFAULT = MINUTES_15
 
         fun fromMinutes(minutes: Int): AutoStop = entries.firstOrNull { it.minutes == minutes } ?: DEFAULT
 

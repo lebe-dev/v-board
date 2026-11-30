@@ -29,7 +29,7 @@ class VoiceRulesTest {
         assertEquals(0L, AutoStop.limitMillis(keepScreenOn = false, autoStop = AutoStop.MINUTES_15))
         assertEquals(900_000L, AutoStop.limitMillis(keepScreenOn = true, autoStop = AutoStop.MINUTES_15))
         assertEquals(0L, AutoStop.limitMillis(keepScreenOn = true, autoStop = AutoStop.OFF))
-        assertEquals(AutoStop.HOUR_1, AutoStop.fromMinutes(7))
+        assertEquals(AutoStop.MINUTES_15, AutoStop.fromMinutes(7))
     }
 
     @Test
