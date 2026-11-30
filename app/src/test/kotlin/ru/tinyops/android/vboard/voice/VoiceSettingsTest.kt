@@ -33,10 +33,17 @@ class VoiceSettingsTest {
         assertTrue(prefs.headsetMicrophone)
         assertEquals(PauseLength.AUTO, prefs.pause)
         assertEquals(RecordingMode.AFTER_PAUSE, prefs.recordingMode)
-        assertFalse(prefs.keepScreenOn)
+        assertTrue(prefs.keepScreenOn)
         assertTrue(prefs.voiceEnabled)
         assertTrue(prefs.dictionaryEnabled)
         assertFalse(prefs.enhancementReady)
+    }
+
+    @Test
+    fun `the screen stays awake during dictation until it is turned off`() {
+        assertTrue(prefs.keepScreenOn)
+        prefs.keepScreenOn = false
+        assertFalse(VoicePrefs(RuntimeEnvironment.getApplication()).keepScreenOn)
     }
 
     @Test

@@ -131,6 +131,9 @@ All voice settings live in one `voice` preference file through `VoicePrefs`:
 - nested JSON for prompts, prompt selections, custom buttons, quick replies and the microphone
   button.
 
+The screen stays awake while dictation records, on by default; the setting is in the dictation
+section and the auto-stop limit applies only while it is on.
+
 API keys are stored in the same file. The settings backup includes them only with explicit consent.
 
 ## Failure handling

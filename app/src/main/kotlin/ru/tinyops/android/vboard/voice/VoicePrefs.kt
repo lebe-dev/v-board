@@ -85,8 +85,9 @@ class VoicePrefs(
         get() = RecordingMode.read(prefs.getString(KEY_RECORDING_MODE, null))
         set(value) = prefs.edit { putString(KEY_RECORDING_MODE, value.id) }
 
+    /** Keeps the screen awake while dictation records; on until the user switches it off. */
     var keepScreenOn: Boolean
-        get() = prefs.getBoolean(KEY_KEEP_SCREEN_ON, false)
+        get() = prefs.getBoolean(KEY_KEEP_SCREEN_ON, true)
         set(value) = prefs.edit { putBoolean(KEY_KEEP_SCREEN_ON, value) }
 
     var autoStop: AutoStop

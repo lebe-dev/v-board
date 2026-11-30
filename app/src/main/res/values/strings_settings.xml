@@ -108,8 +108,8 @@
     <string name="settings_voice_enabled">Voice input</string>
     <string name="settings_voice_enabled_summary_on">The microphone is shown on the strip</string>
     <string name="settings_voice_enabled_summary_off">The microphone is hidden</string>
-    <string name="settings_keep_screen_on">Keep the screen on</string>
-    <string name="settings_keep_screen_on_summary_on">While the keyboard records speech</string>
+    <string name="settings_keep_screen_on">Keep the screen awake</string>
+    <string name="settings_keep_screen_on_summary_on">The screen stays on while dictation records</string>
     <string name="settings_keep_screen_on_summary_off">Android locks the screen as usual</string>
     <string name="settings_auto_stop">Stop recording after</string>
     <string name="settings_auto_stop_15m">15 minutes</string>

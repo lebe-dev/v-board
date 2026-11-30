@@ -44,7 +44,7 @@ internal fun VoiceSettingsScreen(
         item { StatusSection(microphoneGranted, recognition, links.connectGovorun) }
         item { RecognitionSection(state, links.remote, links.engineChanged) }
         item { DictationSection(state) }
-        item { LongRecordingSection(state) }
+        if (state.read { keepScreenOn }) item { LongRecordingSection(state) }
         if (state.read { engine } == RecognitionEngine.GOVORUN) item { AboutSection() }
     }
 }
@@ -292,6 +292,7 @@ private fun pauseChoices(remote: Boolean) =
 @Composable
 private fun DictationSection(state: VoiceSettingsState) {
     val mode = state.read { recordingMode }
+    val keepScreenOn = state.read { keepScreenOn }
     val modes =
         listOf(
             Choice(
@@ -305,6 +306,14 @@ private fun DictationSection(state: VoiceSettingsState) {
                 stringResource(R.string.settings_mode_repeat_tap_summary),
             ),
         )
+    val keepScreenOnSummary =
+        stringResource(
+            if (keepScreenOn) {
+                R.string.settings_keep_screen_on_summary_on
+            } else {
+                R.string.settings_keep_screen_on_summary_off
+            },
+        )
     SettingsSection(stringResource(R.string.settings_dictation)) {
         item {
             SettingsChoiceRow(
@@ -315,29 +324,6 @@ private fun DictationSection(state: VoiceSettingsState) {
                 onSelected = { state.update { recordingMode = it } },
             )
         }
-    }
-}
-
-@Composable
-private fun LongRecordingSection(state: VoiceSettingsState) {
-    val keepScreenOn = state.read { keepScreenOn }
-    val autoStop = state.read { autoStop }
-    val limits =
-        listOf(
-            Choice(AutoStop.MINUTES_15, stringResource(R.string.settings_auto_stop_15m)),
-            Choice(AutoStop.HOUR_1, stringResource(R.string.settings_auto_stop_1h)),
-            Choice(AutoStop.HOURS_3, stringResource(R.string.settings_auto_stop_3h)),
-            Choice(AutoStop.OFF, stringResource(R.string.settings_auto_stop_off)),
-        )
-    val keepScreenOnSummary =
-        stringResource(
-            if (keepScreenOn) {
-                R.string.settings_keep_screen_on_summary_on
-            } else {
-                R.string.settings_keep_screen_on_summary_off
-            },
-        )
-    SettingsSection(stringResource(R.string.settings_long_recording)) {
         item {
             SettingsSwitchRow(
                 title = stringResource(R.string.settings_keep_screen_on),
@@ -347,16 +333,28 @@ private fun LongRecordingSection(state: VoiceSettingsState) {
                 onCheckedChange = { state.update { this.keepScreenOn = it } },
             )
         }
-        if (keepScreenOn) {
-            item {
-                SettingsChoiceRow(
-                    title = stringResource(R.string.settings_auto_stop),
-                    icon = R.drawable.ic_timer_off,
-                    selected = autoStop,
-                    choices = limits,
-                    onSelected = { state.update { this.autoStop = it } },
-                )
-            }
+    }
+}
+
+@Composable
+private fun LongRecordingSection(state: VoiceSettingsState) {
+    val autoStop = state.read { autoStop }
+    val limits =
+        listOf(
+            Choice(AutoStop.MINUTES_15, stringResource(R.string.settings_auto_stop_15m)),
+            Choice(AutoStop.HOUR_1, stringResource(R.string.settings_auto_stop_1h)),
+            Choice(AutoStop.HOURS_3, stringResource(R.string.settings_auto_stop_3h)),
+            Choice(AutoStop.OFF, stringResource(R.string.settings_auto_stop_off)),
+        )
+    SettingsSection(stringResource(R.string.settings_long_recording)) {
+        item {
+            SettingsChoiceRow(
+                title = stringResource(R.string.settings_auto_stop),
+                icon = R.drawable.ic_timer_off,
+                selected = autoStop,
+                choices = limits,
+                onSelected = { state.update { this.autoStop = it } },
+            )
         }
     }
 }

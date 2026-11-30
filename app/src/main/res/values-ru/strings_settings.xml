@@ -108,8 +108,8 @@
     <string name="settings_voice_enabled">Голосовой ввод</string>
     <string name="settings_voice_enabled_summary_on">Микрофон показан на панели</string>
     <string name="settings_voice_enabled_summary_off">Микрофон скрыт</string>
-    <string name="settings_keep_screen_on">Не блокировать экран</string>
-    <string name="settings_keep_screen_on_summary_on">Пока клавиатура записывает речь</string>
+    <string name="settings_keep_screen_on">Не давать экрану засыпать</string>
+    <string name="settings_keep_screen_on_summary_on">Экран не гаснет, пока идёт диктовка</string>
     <string name="settings_keep_screen_on_summary_off">Android блокирует экран как обычно</string>
     <string name="settings_auto_stop">Остановить запись через</string>
     <string name="settings_auto_stop_15m">15 минут</string>
