@@ -108,6 +108,8 @@ object KeyboardThemes {
     const val BLUEBERRY = "blueberry"
     const val BROWNIE = "brownie"
     const val DIETER = "dieter"
+    const val SKY_CASTLE = "sky-castle"
+    const val UNDER_CASTLE = "under-castle"
 
     private const val PREFS = "keyboard"
     private const val PREF_THEME = "theme"
@@ -140,6 +142,8 @@ object KeyboardThemes {
             fixed(BLUEBERRY, R.string.theme_blueberry, blueberryLight, blueberryDark),
             fixed(BROWNIE, R.string.theme_brownie, brownieLight, brownieDark),
             fixed(DIETER, R.string.theme_dieter, dieterLight, dieterDark),
+            fixed(SKY_CASTLE, R.string.theme_sky_castle, skyCastleLight, skyCastleDark),
+            fixed(UNDER_CASTLE, R.string.theme_under_castle, underCastleLight, underCastleDark),
         )
     }
 
@@ -463,5 +467,69 @@ object KeyboardThemes {
             hint = 0xFFB5B1AA.toInt(),
             trail = 0xFFE8691E.toInt(),
             divider = 0xFFE8691E.toInt(),
+        )
+
+    /** A turquoise sky with cream clouds on the keys and the blue of the castle walls. */
+    private val skyCastleLight =
+        KeyboardPalette.of(
+            background = 0xFF2EE3E2.toInt(),
+            key = 0xFFF5F9EA.toInt(),
+            functionKey = 0xFFA9EEE4.toInt(),
+            actionKey = 0xFF3F68F2.toInt(),
+            actionIcon = Color.WHITE,
+            label = 0xFF1B2A8C.toInt(),
+            hint = 0xFF3862E8.toInt(),
+            trail = 0xFF3F68F2.toInt(),
+            divider = 0xFF3F68F2.toInt(),
+            stripIcon = 0xFF1F3CD5.toInt(),
+            shadow = 0xFF0D3598.toInt(),
+        )
+
+    /** The ultramarine wall of the castle with a turquoise Enter key as a gap of sky. */
+    private val skyCastleDark =
+        KeyboardPalette.of(
+            background = 0xFF1A2BB0.toInt(),
+            key = 0xFF2D37D6.toInt(),
+            functionKey = 0xFF232BB8.toInt(),
+            actionKey = 0xFF27EDEB.toInt(),
+            actionIcon = 0xFF1F0020.toInt(),
+            label = 0xFFF5F9EA.toInt(),
+            hint = 0xFF9FE3FF.toInt(),
+            trail = 0xFF27EDEB.toInt(),
+            divider = 0xFF27EDEB.toInt(),
+            stripIcon = 0xFFC7F2E5.toInt(),
+            shadow = 0xFF070B45.toInt(),
+        )
+
+    /** Pale stone under the castle walls, with deep blue service keys. */
+    private val underCastleLight =
+        KeyboardPalette.of(
+            background = 0xFFE7E3F2.toInt(),
+            key = 0xFFFAF7FF.toInt(),
+            functionKey = 0xFFB9C6F5.toInt(),
+            actionKey = 0xFF3F68F2.toInt(),
+            actionIcon = Color.WHITE,
+            label = 0xFF1F0020.toInt(),
+            hint = 0xFF5A3F8A.toInt(),
+            trail = 0xFF3F68F2.toInt(),
+            divider = 0xFF3F68F2.toInt(),
+            stripIcon = 0xFF1F3CD5.toInt(),
+            shadow = 0xFF1F0020.toInt(),
+        )
+
+    /** The plum-black tunnels with blue service keys and a castle-blue action key. */
+    private val underCastleDark =
+        KeyboardPalette.of(
+            background = 0xFF1A001B.toInt(),
+            key = 0xFF2E0733.toInt(),
+            functionKey = 0xFF0F3A9C.toInt(),
+            actionKey = 0xFF3F68F2.toInt(),
+            actionIcon = Color.WHITE,
+            label = 0xFFF1EAF6.toInt(),
+            hint = 0xFF6FA0FF.toInt(),
+            trail = 0xFF3F68F2.toInt(),
+            divider = 0xFF3F68F2.toInt(),
+            stripIcon = 0xFF8FB4FF.toInt(),
+            shadow = Color.BLACK,
         )
 }

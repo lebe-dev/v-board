@@ -21,7 +21,7 @@ class KeyboardThemesTest {
     @Test
     fun `the catalog has the default and colors groups`() {
         val counts = KeyboardThemes.all.groupingBy { it.group }.eachCount()
-        assertEquals(mapOf(ThemeGroup.DEFAULT to 2, ThemeGroup.COLORS to 8), counts)
+        assertEquals(mapOf(ThemeGroup.DEFAULT to 2, ThemeGroup.COLORS to 10), counts)
         assertEquals(
             KeyboardThemes.all.size,
             KeyboardThemes.all

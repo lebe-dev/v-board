@@ -51,9 +51,9 @@ Theming is a `:app/ui` concern; `:core` only provides layouts and colors for log
 - `KeyboardThemes` is the theme registry and the persisted choice. It defines groups (default and
   color themes), a light/dark/system mode, key shapes and the `ThemeChoice.key` string. The key is
   compared on every field start; a changed key rebuilds the input view.
-- Ten built-in themes cover classic, dynamic, stripe, coral, plum, pistachio, mint, blueberry,
-  brownie and dieter. Recent themes, collapsed groups and square-key options are stored in the
-  `keyboard_prefs` file.
+- Twelve built-in themes cover classic, dynamic, stripe, coral, plum, pistachio, mint, blueberry,
+  brownie, dieter, sky castle and under castle. Recent themes, collapsed groups and square-key
+  options are stored in the `keyboard_prefs` file.
 
 The settings theme screen is Compose and writes the same preferences; the keyboard reads them when
 it builds its next input view. Both light and dark variants exist; a dynamic theme follows the system
