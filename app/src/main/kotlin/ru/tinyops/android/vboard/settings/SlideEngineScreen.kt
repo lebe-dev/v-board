@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import ru.tinyops.android.vboard.GovorunSwipeAssets
 import ru.tinyops.android.vboard.KeyboardPrefs
 import ru.tinyops.android.vboard.R
 import ru.tinyops.android.vboard.SwipeModelAssets
@@ -24,6 +25,7 @@ internal fun SlideEngineScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val prefs = KeyboardPrefs(context)
     val modelPresent = remember { SwipeModelAssets.isPresent(context.assets) }
+    val govorunModelPresent = remember { GovorunSwipeAssets.isPresent(context.assets) }
     var engine by remember { mutableStateOf(prefs.slideEngine) }
     var enabled by remember { mutableStateOf(prefs.slideEnabled) }
     val select: (SlideEngine) -> Unit = {
@@ -73,20 +75,41 @@ internal fun SlideEngineScreen(onBack: () -> Unit) {
                         onClick = { select(SlideEngine.EXPERIMENTAL) },
                     )
                 }
+                item {
+                    SettingsRadioRow(
+                        title = stringResource(R.string.slide_engine_experimental_v2),
+                        summary =
+                            stringResource(
+                                if (govorunModelPresent) {
+                                    R.string.slide_engine_experimental_v2_summary
+                                } else {
+                                    R.string.slide_engine_experimental_v2_missing
+                                },
+                            ),
+                        selected = engine == SlideEngine.EXPERIMENTAL_V2,
+                        enabled = govorunModelPresent && enabled,
+                        onClick = { select(SlideEngine.EXPERIMENTAL_V2) },
+                    )
+                }
             }
         }
-        if (offersWordPairs(enabled, modelPresent, engine) && WordPairs.isDownloadable(context)) {
+        if (offersWordPairs(enabled, modelPresent, govorunModelPresent, engine) && WordPairs.isDownloadable(context)) {
             item { WordPairsSection() }
         }
     }
 }
 
-/** The table matters only to the experimental engine, and only while slide to type is on. */
+/** The table matters only to an available experimental engine while slide to type is on. */
 private fun offersWordPairs(
     enabled: Boolean,
     modelPresent: Boolean,
+    govorunModelPresent: Boolean,
     engine: SlideEngine,
-) = enabled && modelPresent && engine == SlideEngine.EXPERIMENTAL
+) = enabled &&
+    (
+        (engine == SlideEngine.EXPERIMENTAL && modelPresent) ||
+            (engine == SlideEngine.EXPERIMENTAL_V2 && govorunModelPresent)
+    )
 
 /** The word pair table of a release build: downloaded on request, deleted to free the space. */
 @Composable

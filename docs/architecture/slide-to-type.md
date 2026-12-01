@@ -8,7 +8,7 @@ Slide to type has three layers:
    Android. `SlideToTypeDecoder` is its public interface; `BeamSearchDecoder` is the implementation.
 2. `:core/gesture` adapts the library to the keyboard. `GestureEngine` wraps the decoder and converts
    on-screen geometry into the decoder's `KeyboardLayout`. `SwitchableGestureEngine` picks between the
-   default decoder and the neural model. `SlideEngine` is the user setting.
+   default decoder and the two neural models. `SlideEngine` is the user setting.
 3. `:app` owns `GestureDecoder`, which loads dictionaries and word pairs, runs engines on one
    background thread, and exposes decode, completion, correction and prediction calls to the service.
 
@@ -74,6 +74,24 @@ The neural path is built from three parts:
 tokens, training grid anchors and feature normalization. `SwipeModelAssets` opens the model and
 copies the `.pte` file out of the APK to `noBackupFilesDir/swipe` once per installed version, because
 the runtime needs a file path.
+
+## Experimental v2: Govorun
+
+`SlideEngine.EXPERIMENTAL_V2` ports the slide-to-type pipeline from Govorun v2.2.24. It works for
+Russian and English and still uses this project's dictionaries and word-pair table:
+
+- `GovorunGestureInput` normalizes the measured key bounds, resamples the gesture at 60 Hz and then
+  to 64 points, and fills the model's 64 key slots exactly as Govorun does.
+- `ExecuTorchGovorunSwipeModel` runs Govorun's layout-independent FUTO Swipe encoder and keeps the
+  active alphabet plus the CTC blank from its 65 output classes.
+- `GovorunWordSearch` is the same CTC prefix-beam algorithm and frozen scoring coefficients, adapted
+  to `WordTrie`; `ё` follows `е`, and `ъ` follows `ь`, matching Govorun's folded search alphabet.
+
+The pinned, unmodified model and its license/provenance are in `app/src/main/assets/govorun-swipe`
+and `app/src/main/assets/licenses/govorun-swipe`. The engine settings show the required visible
+“Powered by FUTO Swipe technology” attribution. As with the first experimental engine, only a
+finished gesture goes through the model and any load, inference or empty-result failure falls back
+to the default decoder.
 
 ## Loading failures
 

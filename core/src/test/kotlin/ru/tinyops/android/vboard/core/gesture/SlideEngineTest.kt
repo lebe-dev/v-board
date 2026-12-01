@@ -24,4 +24,10 @@ class SlideEngineTest {
         assertFalse(SlideEngine.EXPERIMENTAL.usesNeuralModel(Language.ENGLISH))
         assertFalse(SlideEngine.DEFAULT.usesNeuralModel(Language.RUSSIAN))
     }
+
+    @Test
+    fun `experimental v2 uses the Govorun model for both languages`() {
+        assertTrue(SlideEngine.EXPERIMENTAL_V2.usesGovorunModel())
+        assertFalse(SlideEngine.EXPERIMENTAL.usesGovorunModel())
+    }
 }

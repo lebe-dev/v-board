@@ -284,6 +284,7 @@ class KeyboardService :
             GestureDecoder(
                 openDictionary = { language -> DictionaryAssets.open(assets, language) },
                 openNeural = { openNeuralEngine() },
+                openGovorun = { language -> openGovorunEngine(language) },
                 openBigrams = { language -> WordPairs.open(this, language) },
                 bigramsAvailable = { language -> WordPairs.isAvailable(this, language) },
             )
@@ -841,6 +842,11 @@ class KeyboardService :
         neuralLoadGuard(this, keyboardPrefs) {
             Handler(Looper.getMainLooper()).post { showMessage(R.string.slide_engine_crashed) }
         }.open { SwipeModelAssets.open(this) }
+
+    private fun openGovorunEngine(language: Language) =
+        neuralLoadGuard(this, keyboardPrefs) {
+            Handler(Looper.getMainLooper()).post { showMessage(R.string.slide_engine_crashed) }
+        }.open { GovorunSwipeAssets.open(this, language) }
 
     override fun showMessage(message: Int) {
         val strip = stripView?.takeIf { message in ENHANCEMENT_ERRORS }

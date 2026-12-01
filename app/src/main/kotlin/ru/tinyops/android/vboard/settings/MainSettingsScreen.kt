@@ -352,6 +352,7 @@ private fun slideEngineLabel(engine: SlideEngine): Int =
     when (engine) {
         SlideEngine.DEFAULT -> R.string.slide_engine_default
         SlideEngine.EXPERIMENTAL -> R.string.slide_engine_experimental
+        SlideEngine.EXPERIMENTAL_V2 -> R.string.slide_engine_experimental_v2
     }
 
 /** The choice of how the space bar moves the cursor. */

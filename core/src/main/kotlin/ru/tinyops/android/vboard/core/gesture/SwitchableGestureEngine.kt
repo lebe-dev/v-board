@@ -1,6 +1,7 @@
 package ru.tinyops.android.vboard.core.gesture
 
 import ru.tinyops.android.vboard.core.dict.BigramTable
+import ru.tinyops.android.vboard.core.gesture.govorun.GovorunGestureEngine
 import ru.tinyops.android.vboard.core.gesture.neural.NeuralGestureEngine
 import ru.tinyops.android.vboard.core.gesture.neural.ScoredCandidate
 import ru.tinyops.android.vboard.core.layout.Language
@@ -32,6 +33,7 @@ data class GestureDecodeResult(
 class SwitchableGestureEngine(
     private val language: Language,
     private val openNeural: () -> NeuralGestureEngine?,
+    private val openGovorun: () -> GovorunGestureEngine? = { null },
     private val onNeuralFailure: (Throwable) -> Unit = {},
     private val classic: GestureEngine = GestureEngine(),
 ) {
@@ -39,8 +41,11 @@ class SwitchableGestureEngine(
     private var trie: WordTrie? = null
     private var bigrams: BigramTable? = null
     private var neural: NeuralGestureEngine? = null
+    private var govorun: GovorunGestureEngine? = null
     private var neuralOpened = false
+    private var govorunOpened = false
     private var neuralFailed = false
+    private var govorunFailed = false
 
     var slideEngine: SlideEngine = SlideEngine.DEFAULT
 
@@ -48,6 +53,7 @@ class SwitchableGestureEngine(
         this.layout = layout
         classic.setLayout(layout)
         neural?.setLayout(layout)
+        govorun?.setLayout(layout)
     }
 
     fun setLanguageModel(model: LanguageModel) {
@@ -55,59 +61,86 @@ class SwitchableGestureEngine(
         classic.setLanguageModel(model)
     }
 
-    /** Word pairs the neural model weighs the previous word with; without them it decodes the gesture alone. */
+    /** Word pairs the experimental engines weigh the previous word with. */
     fun setBigrams(table: BigramTable?) {
         bigrams = table
     }
 
-    /** Opens the model ahead of the first gesture if the chosen engine needs it. */
+    /** Opens the selected model ahead of the first gesture. */
     fun prepare() {
-        if (!slideEngine.usesNeuralModel(language) || neuralOpened) return
-        neuralOpened = true
-        neural =
-            try {
-                openNeural()?.also { engine -> layout?.let(engine::setLayout) }
-            } catch (expected: Throwable) {
-                fail(expected)
-                null
+        when {
+            slideEngine.usesNeuralModel(language) && !neuralOpened -> {
+                neuralOpened = true
+                neural = open { openNeural() }?.also { engine -> layout?.let(engine::setLayout) }
             }
+            slideEngine.usesGovorunModel() && !govorunOpened -> {
+                govorunOpened = true
+                govorun = open { openGovorun() }?.also { engine -> layout?.let(engine::setLayout) }
+            }
+        }
     }
 
-    /** Whether [decode] with [complete] goes to the neural model. */
     fun routesToNeural(complete: Boolean): Boolean {
         if (!complete || neuralFailed || !slideEngine.usesNeuralModel(language)) return false
         prepare()
         return neural != null && !neuralFailed
     }
 
-    /** Decodes [points] (view coordinates) into candidate words, best first. */
+    fun routesToGovorun(complete: Boolean): Boolean {
+        if (!complete || govorunFailed || !slideEngine.usesGovorunModel()) return false
+        prepare()
+        return govorun != null && !govorunFailed
+    }
+
     fun decode(
         points: List<TouchPoint>,
         precedingText: String,
         complete: Boolean,
     ): List<String> {
-        val words = if (routesToNeural(complete)) neuralWords(points, precedingText) else emptyList()
+        val words =
+            when {
+                routesToGovorun(complete) -> govorunWords(points, precedingText)
+                routesToNeural(complete) -> neuralWords(points, precedingText)
+                else -> emptyList()
+            }
         return words.ifEmpty { classic.decode(points, precedingText, complete) }
     }
 
-    /** Like [decode], returning neural score details and the actual engine code that produced the result. */
     fun decodeDetailed(
         points: List<TouchPoint>,
         precedingText: String,
         complete: Boolean,
     ): GestureDecodeResult {
+        if (routesToGovorun(complete)) {
+            val words = govorunWords(points, precedingText)
+            if (words.isNotEmpty()) return GestureDecodeResult(words, emptyList(), SlideEngine.EXPERIMENTAL_V2.code)
+        }
         if (routesToNeural(complete)) {
             val detailed = neuralDetailed(points, precedingText)
             if (detailed.isNotEmpty()) {
-                return GestureDecodeResult(
-                    words = detailed.map { it.word },
-                    details = detailed,
-                    engine = SlideEngine.EXPERIMENTAL.code,
-                )
+                return GestureDecodeResult(detailed.map { it.word }, detailed, SlideEngine.EXPERIMENTAL.code)
             }
         }
-        val words = classic.decode(points, precedingText, complete)
-        return GestureDecodeResult(words = words, details = emptyList(), engine = SlideEngine.DEFAULT.code)
+        return GestureDecodeResult(
+            classic.decode(points, precedingText, complete),
+            emptyList(),
+            SlideEngine.DEFAULT.code,
+        )
+    }
+
+    private fun govorunWords(
+        points: List<TouchPoint>,
+        precedingText: String,
+    ): List<String> {
+        val engine = govorun ?: return emptyList()
+        val trie = trie ?: return emptyList()
+        return try {
+            engine.decode(points, trie, context(precedingText))
+        } catch (expected: Throwable) {
+            govorunFailed = true
+            onNeuralFailure(expected)
+            emptyList()
+        }
     }
 
     private fun neuralWords(
@@ -117,10 +150,10 @@ class SwitchableGestureEngine(
         val engine = neural ?: return emptyList()
         val trie = trie ?: return emptyList()
         return try {
-            val context = bigrams?.let { table -> BigramTable.previousWord(precedingText)?.let(table::context) }
-            engine.decode(points, trie, context)
+            engine.decode(points, trie, context(precedingText))
         } catch (expected: Throwable) {
-            fail(expected)
+            neuralFailed = true
+            onNeuralFailure(expected)
             emptyList()
         }
     }
@@ -132,16 +165,26 @@ class SwitchableGestureEngine(
         val engine = neural ?: return emptyList()
         val trie = trie ?: return emptyList()
         return try {
-            val context = bigrams?.let { table -> BigramTable.previousWord(precedingText)?.let(table::context) }
-            engine.decodeDetailed(points, trie, context)
+            engine.decodeDetailed(points, trie, context(precedingText))
         } catch (expected: Throwable) {
-            fail(expected)
+            neuralFailed = true
+            onNeuralFailure(expected)
             emptyList()
         }
     }
 
-    private fun fail(cause: Throwable) {
-        neuralFailed = true
-        onNeuralFailure(cause)
+    private fun context(precedingText: String): BigramTable.Context? {
+        val table = bigrams ?: return null
+        val previous = BigramTable.previousWord(precedingText) ?: return null
+        return table.context(previous)
     }
+
+    private fun <T> open(factory: () -> T?): T? =
+        try {
+            factory()
+        } catch (expected: Throwable) {
+            if (slideEngine.usesGovorunModel()) govorunFailed = true else neuralFailed = true
+            onNeuralFailure(expected)
+            null
+        }
 }

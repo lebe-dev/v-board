@@ -1,0 +1,7 @@
+Govorun swipe model integration
+
+Source: https://github.com/amidexe/govorun-lite/tree/v2.2.24/android/embedded-keyboard/swipe
+Pinned release: v2.2.24 (commit b20fa4840b1b238ef3b76a5c6cc94a50d5135948)
+Model SHA-256: 725242bab5d14345e96ff214e8de2bfbc1f962c232d320df9c24cb82ffd1fbaf
+
+The model weights are unmodified. v-board adapts Govorun's gesture normalization and CTC beam-search scoring to its existing keyboard geometry and dictionary trie. The model is subject to the included FUTO Model Weights License 1.0. The adapted inference code is subject to the included Govorun MIT license.

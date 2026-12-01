@@ -14,6 +14,7 @@ import ru.tinyops.android.vboard.core.dict.TapSuggestions
 import ru.tinyops.android.vboard.core.gesture.GestureDecodeResult
 import ru.tinyops.android.vboard.core.gesture.SlideEngine
 import ru.tinyops.android.vboard.core.gesture.SwitchableGestureEngine
+import ru.tinyops.android.vboard.core.gesture.govorun.GovorunGestureEngine
 import ru.tinyops.android.vboard.core.gesture.neural.NeuralGestureEngine
 import ru.tinyops.android.vboard.core.layout.KeyboardGeometry
 import ru.tinyops.android.vboard.core.layout.KeyboardLayouts
@@ -36,6 +37,7 @@ import java.util.concurrent.Executors
 class GestureDecoder(
     private val openDictionary: (Language) -> Dictionary,
     private val openNeural: (Language) -> NeuralGestureEngine? = { null },
+    private val openGovorun: (Language) -> GovorunGestureEngine? = { null },
     private val openBigrams: (Language) -> BigramTable? = { null },
     private val bigramsAvailable: (Language) -> Boolean = { false },
 ) {
@@ -264,6 +266,7 @@ class GestureDecoder(
             SwitchableGestureEngine(
                 language = language,
                 openNeural = { openNeural(language) },
+                openGovorun = { openGovorun(language) },
                 onNeuralFailure = {
                     AppLog.error(TAG, "The neural slide to type model failed; using the default engine", it)
                     ErrorReporting.capture(it)
