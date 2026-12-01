@@ -246,9 +246,9 @@
     <string name="slide_engine_experimental">Экспериментальный</string>
     <string name="slide_engine_experimental_summary">Нейросеть для русской раскладки. На других языках работает движок по умолчанию.</string>
     <string name="slide_engine_experimental_missing">В этой сборке нет модели нейросети.</string>
-    <string name="slide_engine_experimental_v2">Экспериментальный v2</string>
-    <string name="slide_engine_experimental_v2_summary">Модель slide to type из Говоруна для русского и английского. Работает на технологии FUTO Swipe.</string>
-    <string name="slide_engine_experimental_v2_missing">В этой сборке нет модели Говоруна.</string>
+    <string name="slide_engine_experimental_v2">STT Experimental V3</string>
+    <string name="slide_engine_experimental_v2_summary">Нейросетевой движок для русского и английского. Работает на технологии FUTO Swipe.</string>
+    <string name="slide_engine_experimental_v2_missing">В этой сборке нет модели STT Experimental V3.</string>
     <string name="slide_engine_crashed">Экспериментальный движок набора свайпом уронил клавиатуру, включён движок по умолчанию.</string>
     <string name="word_pairs_section">Словарь пар слов</string>
     <string name="word_pairs_download">Загрузить словарь пар слов</string>
