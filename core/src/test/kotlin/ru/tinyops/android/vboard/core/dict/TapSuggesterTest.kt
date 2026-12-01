@@ -123,6 +123,31 @@ class TapSuggesterTest {
     }
 
     @Test
+    fun `autocorrect starts at the configured word length`() {
+        val dict = Dictionary.parse("the\t500\nthat\t400\n".byteInputStream())
+        val suggester = TapSuggester(dict, enProximity)
+
+        val atThree = suggester.suggest("teh", options = TapSuggestOptions(minAutocorrectLength = 3))
+        assertEquals("the", atThree.autocorrect)
+        assertTrue("the" in atThree.words)
+
+        val atFour = suggester.suggest("teh", options = TapSuggestOptions(minAutocorrectLength = 4))
+        assertNull(atFour.autocorrect)
+        assertTrue("the" in atFour.words)
+
+        val longWord = suggester.suggest("taht", options = TapSuggestOptions(minAutocorrectLength = 4))
+        assertEquals("that", longWord.autocorrect)
+        assertNull(suggester.suggest("taht").autocorrect)
+    }
+
+    @Test
+    fun `yo restoration is not limited by the autocorrect word length`() {
+        val dict = Dictionary.parse("ещё\t500\n".byteInputStream())
+        val suggester = TapSuggester(dict, ruProximity)
+        assertEquals("ещё", suggester.suggest("еще").autocorrect)
+    }
+
+    @Test
     fun `cursor corrections fix a missing letter in a long russian word`() {
         val ru = TapSuggester(bundledDictionary(Language.RUSSIAN), ruProximity)
         assertTrue("предложение" in ru.corrections("прдложение"))

@@ -492,6 +492,12 @@
     <string name="settings_tap_corrections_summary">Показывать исправления на полосе во время набора с учётом соседних клавиш, пар слов и буквы "ё"</string>
     <string name="settings_tap_autocorrect">Автоисправление по пробелу</string>
     <string name="settings_tap_autocorrect_summary">Автоматически заменять опечатки при нажатии пробела или знака препинания. Нажатие Backspace сразу после этого вернёт исходное слово</string>
+    <string name="settings_autocorrect_min_length">Минимальная длина слова</string>
+    <string name="settings_autocorrect_min_length_description">Более короткие слова автоисправление оставляет как набраны. Исправления на полосе подсказок для них по-прежнему появляются, а пропущенная или лишняя буква "ё" исправляется при любой длине</string>
+    <string name="settings_autocorrect_min_length_2">2 буквы</string>
+    <string name="settings_autocorrect_min_length_3">3 буквы</string>
+    <string name="settings_autocorrect_min_length_4">4 буквы</string>
+    <string name="settings_autocorrect_min_length_5">5 букв</string>
     <string name="settings_fuzzy_prefix">Нечёткое дополнение слов</string>
     <string name="settings_fuzzy_prefix_summary">Подсказывать продолжение слова, даже если в его начале есть опечатка</string>
     <string name="settings_two_edit_corrections">Исправлять две опечатки в длинных словах</string>

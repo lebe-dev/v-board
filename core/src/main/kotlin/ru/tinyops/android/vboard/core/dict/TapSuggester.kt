@@ -45,7 +45,7 @@ class TapSuggester(
         val ranked = pool.values.sortedWith(compareByDescending<Candidate> { it.score }.thenBy { it.word })
         val autocorrect =
             if (options.autocorrect && !known && typed.length >= MIN_CORRECTION_LEN) {
-                pickAutocorrect(typed, ranked)
+                pickAutocorrect(typed, ranked, options.minAutocorrectLength)
             } else {
                 null
             }
@@ -408,8 +408,11 @@ class TapSuggester(
     private fun pickAutocorrect(
         typed: String,
         ranked: List<Candidate>,
+        minLength: Int,
     ): String? {
         val best = ranked.firstOrNull { it.edits > 0 && it.extraChars == 0 } ?: return null
+        val shortest = minLength.coerceAtLeast(MIN_CORRECTION_LEN)
+        if (typed.length < shortest && !restoresYo(typed, best.word)) return null
         val maxCost =
             when {
                 best.edits <= 1 -> MAX_ONE_EDIT_AUTOCORRECT_COST
@@ -417,6 +420,24 @@ class TapSuggester(
                 else -> return null
             }
         return best.word.takeIf { best.editCost <= maxCost }
+    }
+
+    /** Whether [word] differs from [typed] only by the letter "ё" typed as "е". */
+    private fun restoresYo(
+        typed: String,
+        word: String,
+    ): Boolean {
+        if (typed.length != word.length) return false
+        var yo = 0
+        for (i in typed.indices) {
+            val typedChar = typed[i]
+            val wordChar = word[i]
+            if (typedChar != wordChar) {
+                if (typedChar != 'е' || wordChar != 'ё') return false
+                yo++
+            }
+        }
+        return yo > 0
     }
 
     private fun alphabetOf(word: String): String = if (word.any { it in CYRILLIC }) RUSSIAN_LETTERS else LATIN_LETTERS

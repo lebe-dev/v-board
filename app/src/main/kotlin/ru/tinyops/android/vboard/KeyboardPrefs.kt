@@ -126,6 +126,20 @@ class KeyboardPrefs(
         get() = prefs.getBoolean(KEY_AUTOCORRECT, true)
         set(value) = prefs.edit { putBoolean(KEY_AUTOCORRECT, value) }
 
+    /** The shortest word, in letters, that autocorrect replaces on space; shorter words stay as typed. */
+    var autocorrectMinLength: Int
+        get() =
+            prefs
+                .getInt(KEY_AUTOCORRECT_MIN_LENGTH, TapSuggestOptions.DEFAULT_MIN_AUTOCORRECT_LENGTH)
+                .coerceIn(TapSuggestOptions.MIN_AUTOCORRECT_LENGTH, TapSuggestOptions.MAX_AUTOCORRECT_LENGTH)
+        set(value) =
+            prefs.edit {
+                putInt(
+                    KEY_AUTOCORRECT_MIN_LENGTH,
+                    value.coerceIn(TapSuggestOptions.MIN_AUTOCORRECT_LENGTH, TapSuggestOptions.MAX_AUTOCORRECT_LENGTH),
+                )
+            }
+
     /** Whether accidental spaces right before punctuation are removed; on by default. */
     var trimSpaceBeforePunctuation: Boolean
         get() = prefs.getBoolean(KEY_TRIM_SPACE_BEFORE_PUNCTUATION, true)
@@ -154,6 +168,7 @@ class KeyboardPrefs(
             twoEdits = twoEditCorrections,
             spatialModel = tapCorrections && spatialTapModel,
             autocorrect = autocorrect,
+            minAutocorrectLength = autocorrectMinLength,
         )
 
     /** Whether crash reports go to the developer; off until the user agrees. */
@@ -197,6 +212,7 @@ class KeyboardPrefs(
         private const val FILE = "keyboard_prefs"
         private const val KEY_AUTO_CAPITALIZE = "auto_capitalize"
         private const val KEY_AUTOCORRECT = "autocorrect"
+        private const val KEY_AUTOCORRECT_MIN_LENGTH = "autocorrect_min_length"
         private const val KEY_CLEAN_LINKS = "clean_links"
         private const val KEY_DELETE_HOLD = "delete_hold"
         private const val KEY_FULLSCREEN = "fullscreen_enabled"

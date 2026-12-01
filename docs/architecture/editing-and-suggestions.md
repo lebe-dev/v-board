@@ -53,7 +53,9 @@ for it, and it implements `replaceAroundCursor` for corrections and word deletio
 
 The result is a `TapSuggestions`: a list of lowercase words and an optional autocorrection. The
 options come from `TapSuggestOptions`, which reflects the settings: corrections, fuzzy prefix, two
-edits and the spatial tap model.
+edits, the spatial tap model and the shortest word autocorrect may replace. That length is 5 letters
+by default and can be set to 2, 3 or 4; shorter words keep their spelling, still get typo suggestions
+on the strip, and a missing or extra `ё` is fixed at any length.
 
 `InputLogic` shows the primary candidate first and the literal typed text second, then the rest. If a
 confident autocorrection exists and autocorrect is enabled, it takes the primary slot and the word is

@@ -486,6 +486,12 @@
     <string name="settings_tap_corrections_summary">Show spelling fixes on the strip as you type, taking neighboring keys, word pairs and letter "ё" into account</string>
     <string name="settings_tap_autocorrect">Autocorrect on space</string>
     <string name="settings_tap_autocorrect_summary">Automatically apply a confident correction on space or punctuation. Press Backspace right after to revert to what you typed</string>
+    <string name="settings_autocorrect_min_length">Minimum word length</string>
+    <string name="settings_autocorrect_min_length_description">Autocorrect leaves shorter words as typed. Typo suggestions on the strip still appear for them, and a missing or extra letter "ё" is fixed at any length</string>
+    <string name="settings_autocorrect_min_length_2">2 letters</string>
+    <string name="settings_autocorrect_min_length_3">3 letters</string>
+    <string name="settings_autocorrect_min_length_4">4 letters</string>
+    <string name="settings_autocorrect_min_length_5">5 letters</string>
     <string name="settings_fuzzy_prefix">Fuzzy completions</string>
     <string name="settings_fuzzy_prefix_summary">Suggest completions even when there is a typo in an unfinished word</string>
     <string name="settings_two_edit_corrections">Fix two typos in long words</string>
