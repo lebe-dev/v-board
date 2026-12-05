@@ -108,13 +108,12 @@ class ClipboardPanelRenderTest {
     }
 
     @Test
-    fun `a link card shows the address without the protocol`() {
+    fun `a link card keeps the protocol`() {
         prefs.keepHistory = true
         val store = store()
         store.record(stamped("https://example.org/page", 1))
         val texts = panel(store).texts()
-        assertTrue("example.org/page" in texts)
-        assertFalse("https://example.org/page" in texts)
+        assertTrue("https://example.org/page" in texts)
     }
 
     @Test
@@ -297,7 +296,7 @@ class ClipboardPanelRenderTest {
                     copied = entry
                 }
             }
-        assertTrue(panel.longClickText("example.org/page"))
+        assertTrue(panel.longClickText("https://example.org/page"))
         val menu = requireNotNull(panel.heldMenu)
         assertEquals(listOf("Copy", "Delete"), menu.texts())
         assertFalse((menu as android.view.ViewGroup).getChildAt(1) is TextView)
