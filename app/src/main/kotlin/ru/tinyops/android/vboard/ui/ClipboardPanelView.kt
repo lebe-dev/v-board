@@ -292,6 +292,7 @@ class ClipboardPanelView(
         )
         toggleButton.contentDescription =
             context.getString(if (on) R.string.clip_history_on else R.string.clip_history_off)
+        toggleButton.alpha = if (on) 1f else MUTED_ALPHA
         editButton.setImageDrawable(
             parts.tinted(if (editing) R.drawable.ic_check else R.drawable.ic_edit, theme.stripIcon),
         )
@@ -460,6 +461,7 @@ class ClipboardPanelView(
         const val HEADER_HEIGHT = 56
         const val BUTTON = 44
         const val BUTTON_PADDING = 10
+        const val MUTED_ALPHA = 0.6f
         const val ICON = 24
         const val TITLE_SIZE = 22f
         const val CARD_TEXT_SIZE = 16f

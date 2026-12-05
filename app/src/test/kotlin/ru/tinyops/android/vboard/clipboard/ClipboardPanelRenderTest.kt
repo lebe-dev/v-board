@@ -125,6 +125,16 @@ class ClipboardPanelRenderTest {
         prefs.keepHistory = true
     }
 
+    @Test
+    fun `the history toggle is muted while the history is off`() {
+        prefs.keepHistory = false
+        val panel = panel(store())
+        assertTrue(panel.withDescription("Turn history on").single().alpha < 1f)
+        prefs.keepHistory = true
+        panel.refresh()
+        assertTrue(panel.withDescription("Turn history off").single().alpha == 1f)
+    }
+
     private fun View.texts(): List<String> =
         when (this) {
             is TextView -> listOf(text.toString())
