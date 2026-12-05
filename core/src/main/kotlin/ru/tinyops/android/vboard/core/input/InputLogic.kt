@@ -10,6 +10,11 @@ data class TextAround(
     val after: CharSequence,
 )
 
+/** Optional fast path for editors that can mark existing text as composing without deleting it. */
+interface ComposingRegionEditor {
+    fun setComposingRegionBeforeCursor(length: Int): Boolean
+}
+
 /** Optional fast path for editors that can fetch text on both sides of the cursor in one call. */
 interface SurroundingTextProvider {
     fun textAroundCursor(
@@ -133,17 +138,29 @@ class InputLogic(
         // One batch, so the editor reports a single, consistent selection update.
         editor.beginBatchEdit()
         if (composingIsGesture) commitComposing(editor)
+        var refreshCompletions = false
         if (isWordCharacter) {
-            if (phantomSpace && composing.isEmpty()) editor.commitText(" ")
+            val insertSpace = phantomSpace && composing.isEmpty()
             phantomSpace = false
+            if (insertSpace) {
+                if (suggestionsAllowed) {
+                    val before = editor.textBeforeCursor(CONTEXT_CHARS)?.toString().orEmpty()
+                    beforeComposing = "$before ".takeLast(CONTEXT_CHARS)
+                }
+                editor.commitText(" ")
+            }
             if (suggestionsAllowed) {
-                if (composing.isEmpty() && !reopenWord(editor, dropLast = 0, extraLength = text.length)) {
+                val needContext =
+                    composing.isEmpty() &&
+                        !insertSpace &&
+                        !reopenWord(editor, dropLast = 0, extraLength = text.length)
+                if (needContext) {
                     beforeComposing = editor.textBeforeCursor(CONTEXT_CHARS)?.toString().orEmpty()
                 }
                 composing.append(text)
                 repeat(text.length) { composingTaps.add(tap) }
                 editor.setComposingText(composing)
-                showCompletions(editor)
+                refreshCompletions = true
             } else {
                 editor.commitText(text)
             }
@@ -166,6 +183,7 @@ class InputLogic(
             strip.dropNextWords()
         }
         editor.endBatchEdit()
+        if (refreshCompletions) showCompletions(editor)
     }
 
     fun typeSpace(
@@ -194,8 +212,8 @@ class InputLogic(
                 lastSpaceAt = nowMillis
             }
         }
-        if (!showPredictions(editor) && !showSingleInputCorrection(editor)) strip.dropNextWords()
         editor.endBatchEdit()
+        if (!showPredictions(editor) && !showSingleInputCorrection(editor)) strip.dropNextWords()
     }
 
     fun typeEnter(editor: TextEditor) {
@@ -226,12 +244,7 @@ class InputLogic(
                 clearCorrections()
                 strip.dropNextWords()
             }
-            suggestionsAllowed && reopenWord(editor, dropLast = 1, extraLength = 0) -> {
-                editor.beginBatchEdit()
-                editor.setComposingText(composing)
-                showCompletions(editor)
-                editor.endBatchEdit()
-            }
+            suggestionsAllowed && reopenWord(editor, dropLast = 1, extraLength = 0, commitDeleted = true) -> Unit
             else -> {
                 editor.sendBackspace()
                 clearCorrections()
@@ -302,8 +315,8 @@ class InputLogic(
                 // The space came with the word: a space right after it is not a double space.
                 lastSpaceAt = Long.MIN_VALUE
                 shift.onLetterTyped()
-                showPredictions(editor)
                 editor.endBatchEdit()
+                showPredictions(editor)
             }
             composingIsGesture -> {
                 // Swap the swiped word for an alternative; it stays replaceable.
@@ -315,8 +328,8 @@ class InputLogic(
                 editor.beginBatchEdit()
                 editor.commitText("$word ")
                 resetComposing()
-                showPredictions(editor)
                 editor.endBatchEdit()
+                showPredictions(editor)
             }
         }
     }
@@ -336,7 +349,7 @@ class InputLogic(
         editor: TextEditor,
         words: List<String>,
     ) {
-        val candidates = casedForShift(words)
+        val candidates = casedForShift(words, shift.state, locale)
         val word = candidates.firstOrNull() ?: return
         editor.beginBatchEdit()
         commitComposing(editor)
@@ -358,7 +371,7 @@ class InputLogic(
     /** Live suggestions for a gesture still in progress. */
     fun showGesturePreview(words: List<String>) {
         clearCorrections(dropStrip = false)
-        strip.show(casedForShift(words))
+        strip.show(casedForShift(words, shift.state, locale))
     }
 
     /**
@@ -428,7 +441,7 @@ class InputLogic(
     /** Offers the words that may follow the text before the cursor, if nothing is composed; true when offered. */
     private fun showPredictions(editor: TextEditor): Boolean {
         if (suggestionsAllowed && nextWordsAllowed && composing.isEmpty()) {
-            return strip.offerNextWords(editor, ::casedForShift)
+            return strip.offerNextWords(editor) { casedForShift(it, shift.state, locale) }
         }
         strip.dropNextWords()
         return false
@@ -512,17 +525,22 @@ class InputLogic(
         editor: TextEditor,
         dropLast: Int,
         extraLength: Int,
+        commitDeleted: Boolean = false,
     ): Boolean {
-        val context = editor.textBeforeCursor(CONTEXT_CHARS + MAX_WORD)?.toString().orEmpty()
-        val after = editor.textAfterCursor(1)?.firstOrNull()
-        val word = trailingComposableWord(context, after) ?: return false
-        val kept = word.dropLast(dropLast)
-        if (kept.isEmpty() || word.length + extraLength >= MAX_WORD) return false
-        beforeComposing = context.dropLast(word.length).takeLast(CONTEXT_CHARS)
+        val target = findComposableWordBeforeCursor(editor, dropLast, extraLength) ?: return false
+        if (commitDeleted) editor.beginBatchEdit()
+        beforeComposing = target.precedingContext
         misspelled = null
-        editor.replaceAroundCursor(word.length, 0, "")
-        composing.append(kept)
-        repeat(kept.length) { composingTaps.add(null) }
+        if (editor !is ComposingRegionEditor || !editor.setComposingRegionBeforeCursor(target.wordLength)) {
+            editor.replaceAroundCursor(target.wordLength, 0, "")
+        }
+        composing.append(target.kept)
+        repeat(target.kept.length) { composingTaps.add(null) }
+        if (commitDeleted) {
+            editor.setComposingText(composing)
+            editor.endBatchEdit()
+            showCompletions(editor)
+        }
         return true
     }
 
@@ -544,9 +562,6 @@ class InputLogic(
         strip.show(emptyList())
     }
 
-    private fun casedForShift(words: List<String>): List<String> =
-        words.take(SUGGESTIONS).map { TextRules.applyShift(it, shift.state, locale) }
-
     companion object {
         const val SUGGESTIONS = 3
         internal const val MAX_WORD = 40
@@ -561,6 +576,12 @@ class InputLogic(
         const val DOUBLE_SPACE_MILLIS = 500L
     }
 }
+
+private fun casedForShift(
+    words: List<String>,
+    shiftState: ShiftState,
+    locale: Locale,
+): List<String> = words.take(InputLogic.SUGGESTIONS).map { TextRules.applyShift(it, shiftState, locale) }
 
 private fun commitPunctuation(
     editor: TextEditor,
@@ -577,6 +598,29 @@ private fun commitPunctuation(
 }
 
 private const val MIN_CORRECTED = 2
+
+private class ReopenedWord(
+    val wordLength: Int,
+    val kept: String,
+    val precedingContext: String,
+)
+
+private fun findComposableWordBeforeCursor(
+    editor: TextEditor,
+    dropLast: Int,
+    extraLength: Int,
+): ReopenedWord? {
+    val context = editor.textBeforeCursor(InputLogic.CONTEXT_CHARS + InputLogic.MAX_WORD)?.toString().orEmpty()
+    val after = editor.textAfterCursor(1)?.firstOrNull()
+    val word = trailingComposableWord(context, after) ?: return null
+    val kept = word.dropLast(dropLast)
+    if (kept.isEmpty() || word.length + extraLength >= InputLogic.MAX_WORD) return null
+    return ReopenedWord(
+        wordLength = word.length,
+        kept = kept,
+        precedingContext = context.dropLast(word.length).takeLast(InputLogic.CONTEXT_CHARS),
+    )
+}
 
 private class WordAtCursor(
     val text: String,

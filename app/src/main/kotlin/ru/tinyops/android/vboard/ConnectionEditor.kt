@@ -4,6 +4,7 @@ import android.inputmethodservice.InputMethodService
 import android.view.KeyEvent
 import android.view.inputmethod.InputConnection
 import ru.tinyops.android.vboard.core.input.ArrowKey
+import ru.tinyops.android.vboard.core.input.ComposingRegionEditor
 import ru.tinyops.android.vboard.core.input.CursorEditor
 import ru.tinyops.android.vboard.core.input.CursorWindow
 import ru.tinyops.android.vboard.core.input.SurroundingTextProvider
@@ -16,7 +17,8 @@ internal class ConnectionEditor(
     private val service: InputMethodService,
 ) : TextEditor,
     CursorEditor,
-    SurroundingTextProvider {
+    SurroundingTextProvider,
+    ComposingRegionEditor {
     override fun textBeforeCursor(length: Int): CharSequence? = ic.getTextBeforeCursor(length, 0)
 
     override fun textAfterCursor(length: Int): CharSequence? = ic.getTextAfterCursor(length, 0)
@@ -51,6 +53,16 @@ internal class ConnectionEditor(
 
     override fun setComposingText(text: CharSequence) {
         ic.setComposingText(text, 1)
+    }
+
+    override fun setComposingRegionBeforeCursor(length: Int): Boolean {
+        if (length <= 0) return false
+        val window = cursorWindow(length) ?: return false
+        if (window.offset < 0 || window.selectionStart != window.selectionEnd) return false
+        val end = window.offset + window.selectionStart
+        val start = end - length
+        if (start < 0) return false
+        return ic.setComposingRegion(start, end)
     }
 
     override fun finishComposingText() {
