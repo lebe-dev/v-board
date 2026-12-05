@@ -59,9 +59,9 @@ once per source change.
 `.env` (loaded by the Justfile and read by Gradle) is the single place for build-time secrets. The
 sample is `.env.example`.
 
-- `RELEASE_KEYSTORE_FILE`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`,
-  `RELEASE_KEY_PASSWORD` configure signing. `just release-key` creates a 4096-bit RSA key valid for
-  10000 days outside the repository.
+- `RELEASE_KEYSTORE_FILE` and `RELEASE_KEY_ALIAS` configure signing. `just release-key` creates a
+  4096-bit RSA key valid for 10000 days outside the repository; `just store-android-signing` keeps the
+  keystore and key passwords in the macOS Keychain and `just release` reads them from there.
 - `SENTRY_DSN` turns on error reporting. Without it the Sentry SDK is not initialized and the
   settings screen hides the option.
 - `SENTRY_URL`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` enable R8 mapping upload. All four

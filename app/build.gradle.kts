@@ -401,8 +401,8 @@ val checkReleaseSigning =
         val keystore = releaseKeystoreFile
         doFirst {
             check(configured) {
-                "Release signing is not set up: fill RELEASE_KEYSTORE_FILE, RELEASE_KEYSTORE_PASSWORD, " +
-                    "RELEASE_KEY_ALIAS and RELEASE_KEY_PASSWORD in .env (see .env.example)"
+                "Release signing is not set up: set RELEASE_KEYSTORE_FILE and RELEASE_KEY_ALIAS in .env " +
+                    "and run 'just store-android-signing' for the passwords"
             }
             check(keystore?.isFile == true) { "Release keystore not found: $keystore" }
         }
