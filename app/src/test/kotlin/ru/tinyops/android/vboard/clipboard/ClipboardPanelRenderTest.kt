@@ -16,6 +16,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import ru.tinyops.android.vboard.core.clipboard.ClipEntry
+import ru.tinyops.android.vboard.core.clipboard.ClipPayload
 import ru.tinyops.android.vboard.core.voice.DictationResults
 import ru.tinyops.android.vboard.core.voice.EnhancementOutcome
 import ru.tinyops.android.vboard.core.voice.PromptTag
@@ -248,7 +250,7 @@ class ClipboardPanelRenderTest {
     }
 
     private fun ClipboardPanelView.deleteFromMenu() {
-        assertTrue(requireNotNull(heldMenu).performClick())
+        assertTrue(requireNotNull(heldMenu).clickText("Delete"))
     }
 
     @Test
@@ -266,6 +268,32 @@ class ClipboardPanelRenderTest {
                 (it.payload as ru.tinyops.android.vboard.core.clipboard.ClipPayload.Text).text
             },
         )
+    }
+
+    @Test
+    fun `holding a card opens a menu with a copy and a delete apart`() {
+        prefs.keepHistory = true
+        val store = store()
+        store.record(stamped("https://example.org/page", 1))
+        var copied: ClipEntry? = null
+        val panel = panel(store)
+        panel.listener =
+            object : ClipboardPanelView.Listener {
+                override fun onClipboardBack() = Unit
+
+                override fun onClipboardPick(entry: ClipEntry) = Unit
+
+                override fun onClipboardCopy(entry: ClipEntry) {
+                    copied = entry
+                }
+            }
+        assertTrue(panel.longClickText("example.org/page"))
+        val menu = requireNotNull(panel.heldMenu)
+        assertEquals(listOf("Copy", "Delete"), menu.texts())
+        assertFalse((menu as android.view.ViewGroup).getChildAt(1) is TextView)
+        assertTrue(menu.clickText("Copy"))
+        assertEquals("https://example.org/page", (copied?.payload as ClipPayload.Text).text)
+        assertEquals(1, store.history.entries.size)
     }
 
     @Test

@@ -50,11 +50,12 @@ internal class ClipboardPanelParts(
 
     /**
      * A rounded card around [body]; in the delete mode it wears a cross. Outside that mode a hold on it
-     * opens a menu with the one item that runs [onDelete].
+     * opens a menu with the actions that run [onCopy] and [onDelete].
      */
     fun card(
         body: View,
         editing: Boolean,
+        onCopy: () -> Unit,
         onDelete: () -> Unit,
         onClick: () -> Unit,
     ): View =
@@ -70,7 +71,7 @@ internal class ClipboardPanelParts(
             setOnClickListener { onClick() }
             if (!editing) {
                 setOnLongClickListener {
-                    holdMenu(this, onDelete)
+                    holdMenu(this, onCopy, onDelete)
                     true
                 }
             }
@@ -79,34 +80,58 @@ internal class ClipboardPanelParts(
     /** Opens the menu of a held card: its middle is over the card's middle. */
     private fun holdMenu(
         card: View,
+        onCopy: () -> Unit,
         onDelete: () -> Unit,
     ) {
-        val item = menuItem()
-        val menu = menuWindow(item)
+        val copy = menuItem(R.string.clip_copy)
+        val delete = menuItem(R.string.clip_delete)
+        val content = menuColumn(copy, delete)
+        val menu = menuWindow(content)
         this.menu = menu
-        item.setOnClickListener {
+        copy.setOnClickListener {
+            menu.dismiss()
+            onCopy()
+        }
+        delete.setOnClickListener {
             menu.dismiss()
             onDelete()
         }
-        item.measure(
+        content.measure(
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
         )
-        val x = (card.width - item.measuredWidth) / 2
-        val y = -(card.height + item.measuredHeight) / 2
+        val x = (card.width - content.measuredWidth) / 2
+        val y = -(card.height + content.measuredHeight) / 2
         menu.showAsDropDown(card, x, y)
     }
 
-    private fun menuItem(): TextView =
+    /** The actions of a held card, one under the other with a line between them. */
+    private fun menuColumn(vararg items: TextView): LinearLayout =
+        LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(theme.raised, dp(MENU_RADIUS))
+            items.forEachIndexed { index, item ->
+                if (index > 0) {
+                    addView(
+                        View(context).apply { setBackgroundColor(theme.hint) },
+                        LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)),
+                    )
+                }
+                addView(item)
+            }
+        }
+
+    private fun menuItem(
+        @StringRes text: Int,
+    ): TextView =
         TextView(context).apply {
-            setText(R.string.clip_delete)
+            setText(text)
             gravity = Gravity.CENTER_VERTICAL
             setTextSize(TypedValue.COMPLEX_UNIT_SP, MENU_TEXT_SIZE)
             setTextColor(theme.suggestion)
             minHeight = dp(MENU_HEIGHT)
             minWidth = dp(MENU_WIDTH)
             setPadding(dp(MENU_PADDING), 0, dp(MENU_PADDING), 0)
-            background = rounded(theme.raised, dp(MENU_RADIUS))
         }
 
     private fun menuWindow(content: View): PopupWindow =

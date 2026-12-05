@@ -779,6 +779,9 @@ class KeyboardService :
         }
     }
 
+    /** The history keeps one item per content, so a copy of a remembered item is not a second one. */
+    override fun onClipboardCopy(entry: ClipEntry) = ClipboardContent.copy(this, entry.payload, clipStore::imageUri)
+
     /** Hands the image to the editor as rich content; fields that take no images get a message. */
     private fun pasteImage(
         uri: Uri,

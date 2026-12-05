@@ -13,6 +13,7 @@
     <string name="clip_history_on">Turn history off</string>
     <string name="clip_history_off">Turn history on</string>
     <string name="clip_edit">Delete items</string>
+    <string name="clip_copy">Copy</string>
     <string name="clip_delete">Delete</string>
     <string name="clip_done">Done</string>
     <string name="clip_tab_clipboard">Clipboard</string>

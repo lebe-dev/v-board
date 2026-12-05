@@ -23,6 +23,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowLooper
 import ru.tinyops.android.vboard.clipboard.ClipboardPrefs
+import ru.tinyops.android.vboard.core.clipboard.ClipEntry
+import ru.tinyops.android.vboard.core.clipboard.ClipPayload
 import ru.tinyops.android.vboard.core.input.SpaceDragMode
 import ru.tinyops.android.vboard.core.layout.KeyType
 import ru.tinyops.android.vboard.core.layout.PlacedKey
@@ -374,6 +376,18 @@ class KeyboardServiceRenderTest {
         val strip = root.getChildAt(0) as SuggestionStripView
         render(root, "strip-chips-dark")
         assertEquals(SuggestionStripView.Zone.CHIP_1, strip.zoneAt(strip.width * 0.62f))
+    }
+
+    @Test
+    fun `a copy from the history goes back into the clipboard`() {
+        val clipboard = service.getSystemService(android.content.ClipboardManager::class.java)
+        service.onClipboardCopy(ClipEntry(1, ClipPayload.Text("https://example.org")))
+        val copied =
+            clipboard.primaryClip
+                ?.getItemAt(0)
+                ?.text
+                ?.toString()
+        assertEquals("https://example.org", copied)
     }
 
     @Test

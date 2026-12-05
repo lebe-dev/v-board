@@ -2,6 +2,8 @@ package ru.tinyops.android.vboard.clipboard
 
 import android.content.ClipData
 import android.content.ClipDescription
+import android.content.ClipboardManager
+import android.content.Context
 import android.net.Uri
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
@@ -41,6 +43,26 @@ object ClipboardContent {
             if (ClipDescription.compareMimeTypes(declared, ANY_IMAGE)) return declared
         }
         return typeOf(uri)?.takeIf { ClipDescription.compareMimeTypes(it, ANY_IMAGE) }
+    }
+
+    /** Puts [payload] into the clipboard; a remembered image is read through the uri [imageUri] gives. */
+    fun copy(
+        context: Context,
+        payload: ClipPayload,
+        imageUri: (String) -> Uri,
+    ) {
+        val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
+        val clip =
+            when (payload) {
+                is ClipPayload.Text -> ClipData.newPlainText(null, payload.text)
+                is ClipPayload.Image ->
+                    ClipData.newUri(
+                        context.contentResolver,
+                        context.getString(R.string.clip_image),
+                        imageUri(payload.source),
+                    )
+            }
+        clipboard.setPrimaryClip(clip)
     }
 
     /** True for clips the source app marked sensitive (passwords from a manager): never kept or shown. */

@@ -13,6 +13,7 @@
     <string name="clip_history_on">Выключить историю</string>
     <string name="clip_history_off">Включить историю</string>
     <string name="clip_edit">Удалять элементы</string>
+    <string name="clip_copy">Копировать</string>
     <string name="clip_delete">Удалить</string>
     <string name="clip_done">Готово</string>
     <string name="clip_tab_clipboard">Буфер</string>

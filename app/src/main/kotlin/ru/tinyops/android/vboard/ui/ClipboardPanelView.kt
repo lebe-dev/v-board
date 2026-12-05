@@ -65,6 +65,9 @@ class ClipboardPanelView(
 
         /** Pastes [entry]; a prompt result comes as a text entry with its id. */
         fun onClipboardPick(entry: ClipEntry)
+
+        /** Puts [entry] back into the system clipboard without remembering it once more. */
+        fun onClipboardCopy(entry: ClipEntry)
     }
 
     var listener: Listener? = null
@@ -351,11 +354,17 @@ class ClipboardPanelView(
                 PromptResult.Kind.TRANSCRIPT -> context.getString(R.string.prompt_results_transcript)
                 PromptResult.Kind.ANSWER -> result.prompts.joinToString(", ") { it.title }
             }
-        return parts.card(textBody(result.text, caption), editing, { results?.remove(result.id) }) {
+        val entry = ClipEntry(result.id, ClipPayload.Text(result.text))
+        return parts.card(
+            textBody(result.text, caption),
+            editing,
+            onCopy = { listener?.onClipboardCopy(entry) },
+            onDelete = { results?.remove(result.id) },
+        ) {
             if (editing) {
                 results?.remove(result.id)
             } else {
-                listener?.onClipboardPick(ClipEntry(result.id, ClipPayload.Text(result.text)))
+                listener?.onClipboardPick(entry)
             }
         }
     }
@@ -366,7 +375,12 @@ class ClipboardPanelView(
                 is ClipPayload.Text -> textBody(payload.text)
                 is ClipPayload.Image -> imageBody(payload)
             }
-        return parts.card(body, editing, { store.remove(entry.id) }) {
+        return parts.card(
+            body,
+            editing,
+            onCopy = { listener?.onClipboardCopy(entry) },
+            onDelete = { store.remove(entry.id) },
+        ) {
             if (editing) store.remove(entry.id) else listener?.onClipboardPick(entry)
         }
     }
