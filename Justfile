@@ -9,6 +9,9 @@ debug_apk := "app/build/outputs/apk/debug/app-debug.apk"
 release_apk := "app/build/outputs/apk/release/app-release.apk"
 # Packed into debug builds only; release builds download it from the GitHub release.
 word_pairs := "build/bigrams/assets/dict/ru.bigrams"
+# Release signing: the keystore path, the alias and the Keychain service that holds both passwords.
+android_keystore := env_var_or_default("RELEASE_KEYSTORE_FILE", env_var("HOME") + "/.android-signing/v-board-release.jks")
+android_keychain_service := "ru.tinyops.android.vboard.signing"
 # Russian Wikipedia for the word pair table: untrusted downloads, kept outside the repository.
 wiki_dir := env_var_or_default("WIKI_DIR", env_var("HOME") + "/.cache/v-board/wikipedia-ru")
 # Security scanners, pinned by version and digest.
@@ -103,6 +106,18 @@ build: voice emoji
 release: security voice emoji
     #!/usr/bin/env bash
     set -euo pipefail
+    # `.env` wins; otherwise take the passwords from the macOS Keychain (see store-android-signing).
+    if [ -z "${RELEASE_KEYSTORE_PASSWORD:-}" ]; then
+        RELEASE_KEYSTORE_PASSWORD="$(security find-generic-password -a "${USER}-store" -s "{{ android_keychain_service }}" -w 2>/dev/null)" || {
+            echo "No signing passwords: run 'just store-android-signing' or fill .env." >&2
+            exit 1
+        }
+        RELEASE_KEY_PASSWORD="$(security find-generic-password -a "${USER}-key" -s "{{ android_keychain_service }}" -w 2>/dev/null)" || {
+            echo "No signing passwords: run 'just store-android-signing' or fill .env." >&2
+            exit 1
+        }
+        export RELEASE_KEYSTORE_PASSWORD RELEASE_KEY_PASSWORD
+    fi
     if [ ! -f "{{ word_pairs }}" ]; then
         echo "No word pair table: run 'just bigrams' first, the release offers it for download." >&2
         exit 1
@@ -131,7 +146,7 @@ release: security voice emoji
     fi
 
 # Create the release signing key; keytool asks for the passwords. Keep the file and the passwords out of git.
-release-key path=(env_var("HOME") + "/.config/v-board/release.jks") alias="vboard":
+release-key path=android_keystore alias="vboard":
     #!/usr/bin/env bash
     set -euo pipefail
     if [ -e "{{ path }}" ]; then
@@ -143,6 +158,23 @@ release-key path=(env_var("HOME") + "/.config/v-board/release.jks") alias="vboar
     chmod 600 "{{ path }}"
     echo "Add to .env: RELEASE_KEYSTORE_FILE={{ path }} and RELEASE_KEY_ALIAS={{ alias }}, plus both passwords."
     echo "Back up the keystore: without it no update can be installed over the published app."
+
+# Save the release keystore and key passwords into the macOS Keychain (run once).
+store-android-signing:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ ! -f "{{ android_keystore }}" ]; then
+        echo "Keystore not found at {{ android_keystore }}" >&2
+        exit 1
+    fi
+    read -rsp "Keystore password: " store_pass
+    echo ""
+    read -rsp "Key password: " key_pass
+    echo ""
+    security add-generic-password -U -a "${USER}-store" -s "{{ android_keychain_service }}" -w "$store_pass"
+    security add-generic-password -U -a "${USER}-key" -s "{{ android_keychain_service }}" -w "$key_pass"
+    unset store_pass key_pass
+    echo "Saved signing passwords to macOS Keychain."
 
 # Decode a stack trace from a release error report: `just retrace dist/vboard-X+hash.mapping.txt.gz trace.txt`.
 retrace mapping stacktrace:
