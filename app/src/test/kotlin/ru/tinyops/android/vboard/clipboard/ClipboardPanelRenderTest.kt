@@ -106,6 +106,16 @@ class ClipboardPanelRenderTest {
     }
 
     @Test
+    fun `a link card shows the address without the protocol`() {
+        prefs.keepHistory = true
+        val store = store()
+        store.record(stamped("https://example.org/page", 1))
+        val texts = panel(store).texts()
+        assertTrue("example.org/page" in texts)
+        assertFalse("https://example.org/page" in texts)
+    }
+
+    @Test
     fun `the panel says so when the history is off`() {
         prefs.keepHistory = false
         val panel = panel(store())

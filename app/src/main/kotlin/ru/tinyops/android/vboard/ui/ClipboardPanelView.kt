@@ -405,7 +405,8 @@ class ClipboardPanelView(
         }
         column.addView(
             TextView(context).apply {
-                this.text = text.trim()
+                // Links often come with the protocol, which only takes room on the card.
+                this.text = text.trim().removePrefix(HTTPS_SCHEME)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, CARD_TEXT_SIZE)
                 setTextColor(theme.suggestion)
                 maxLines = MAX_LINES
@@ -459,6 +460,7 @@ class ClipboardPanelView(
         const val TAB_HEIGHT = 36
         const val CHIP_HEIGHT = 32
         const val CAPTION_HEIGHT = 18f
+        const val HTTPS_SCHEME = "https://"
         const val HANDLE = 40
         const val LIFT = 8
         const val SCROLL_EDGE = 48
