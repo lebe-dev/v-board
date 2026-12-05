@@ -16,7 +16,6 @@ object ClipChips {
     const val MAX_CHIPS = 3
 
     private val whitespace = Regex("\\s+")
-    private val scheme = Regex("^(?i:https?://)(?i:www\\.)?|^(?i:www\\.)")
 
     fun of(
         payload: ClipPayload,
@@ -32,7 +31,7 @@ object ClipChips {
         if (clip.image) {
             ClipChip(ClipKind.IMAGE, clip.device, insert = null, remote = clip.id)
         } else {
-            ClipChip(ClipKind.TEXT, clip.preview, insert = null, remote = clip.id)
+            ClipChip(ClipKind.TEXT, clip.preview.withoutProtocol(), insert = null, remote = clip.id)
         }
 
     private fun textChips(
@@ -52,7 +51,13 @@ object ClipChips {
         item: ClipItem,
         insert: String,
     ): ClipChip {
-        val label = if (item.kind == ClipKind.LINK) scheme.replace(item.value, "").trimEnd('/') else item.value
+        val label = if (item.kind == ClipKind.LINK) item.value.withoutProtocol() else item.value
         return ClipChip(item.kind, label, insert)
     }
 }
+
+/** A link label keeps only its address: the protocol takes room on the strip and tells nothing new. */
+private fun String.withoutProtocol(): String =
+    if (scheme.containsMatchIn(this)) scheme.replace(this, "").trimEnd('/') else this
+
+private val scheme = Regex("^(?i:https?://)(?i:www\\.)?|^(?i:www\\.)")

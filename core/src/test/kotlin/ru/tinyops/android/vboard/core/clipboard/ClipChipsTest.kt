@@ -59,6 +59,16 @@ class ClipChipsTest {
     }
 
     @Test
+    fun `a link from another device is labelled without the protocol`() {
+        val chip =
+            ClipChips.of(
+                RemoteClip("id3", image = false, "https://github.com/lebe-dev/v-board/", "MacBook", 0L),
+            )
+        assertEquals("github.com/lebe-dev/v-board", chip.label)
+        assertEquals(ClipChip(ClipKind.TEXT, "github.com/lebe-dev/v-board", insert = null, remote = "id3"), chip)
+    }
+
+    @Test
     fun `an image from another device is labelled with the device`() {
         val chip = ClipChips.of(RemoteClip("id2", image = true, "", "MacBook", 0L))
         assertEquals(ClipChip(ClipKind.IMAGE, "MacBook", insert = null, remote = "id2"), chip)
