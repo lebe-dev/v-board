@@ -376,6 +376,17 @@ class CursorDragTest {
         assertEquals(20, drag.takeChars())
         assertEquals(0, drag.takeLines())
     }
+
+    @Test
+    fun `speedMultiplier scales cursor travel`() {
+        val slow = drag().apply { speedMultiplier = 0.5f }
+        slow.moveTo(140f, 100f, 100)
+        assertEquals(2, slow.takeChars())
+
+        val fast = drag().apply { speedMultiplier = 2f }
+        fast.moveTo(140f, 100f, 100)
+        assertEquals(8, fast.takeChars())
+    }
 }
 
 class CursorEdgeScrollTest {
@@ -441,6 +452,22 @@ class CursorEdgeScrollTest {
         scroll.moveTo(500f, 200f)
         assertEquals(false, scroll.active)
         assertEquals(0 to 0, run(1_000))
+    }
+
+    @Test
+    fun `speedMultiplier scales edge scroll speed`() {
+        startInMiddle()
+        scroll.moveTo(1_100f, 200f)
+        val normal = run(1_000).first
+
+        scroll.speedMultiplier = 0.5f
+        val slow = run(1_000).first
+
+        scroll.speedMultiplier = 2f
+        val fast = run(1_000).first
+
+        assertEquals(normal / 2, slow)
+        assertEquals(normal * 2, fast)
     }
 
     @Test

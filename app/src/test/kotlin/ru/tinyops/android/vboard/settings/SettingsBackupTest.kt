@@ -206,6 +206,8 @@ class SettingsBackupTest {
         voice.micButton.button = micButton
         KeyboardPrefs(context).deleteHold = DeleteHoldMode.WORDS
         KeyboardPrefs(context).wordDeleteInterval = 75
+        KeyboardPrefs(context).deleteGestureByLetter = true
+        KeyboardPrefs(context).spaceDragSpeed = 160
         KeyboardThemes.select(context, KeyboardThemes.MINT)
         KeyboardThemes.selectMode(context, ThemeMode.entries.last())
         KeyboardThemes.setEnterOnly(context, true)
@@ -231,6 +233,8 @@ class SettingsBackupTest {
         assertEquals(micButton, restored.micButton.button)
         assertEquals(DeleteHoldMode.WORDS, KeyboardPrefs(context).deleteHold)
         assertEquals(75, KeyboardPrefs(context).wordDeleteInterval)
+        assertTrue(KeyboardPrefs(context).deleteGestureByLetter)
+        assertEquals(160, KeyboardPrefs(context).spaceDragSpeed)
         assertEquals(theme, KeyboardThemes.selected(context))
         assertTrue(theme.enterOnly && theme.whiteIcons && theme.shapes.squareMode && theme.shapes.squareAction)
         assertEquals(listOf(KeyboardThemes.MINT), KeyboardThemes.recent(context).map { it.id })

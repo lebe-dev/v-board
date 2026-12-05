@@ -208,6 +208,28 @@ private const val AUTO_CAPS_FLAGS =
         InputType.TYPE_TEXT_FLAG_CAP_WORDS or
         InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
 
+private fun applyTypingPrefs(
+    logic: InputLogic,
+    prefs: KeyboardPrefs,
+    suggestionsAllowed: Boolean,
+) {
+    logic.suggestionsAllowed = suggestionsAllowed
+    logic.nextWordsAllowed = prefs.suggestNextWord
+    logic.autocorrectEnabled = prefs.autocorrect
+    logic.trimSpaceBeforePunctuation = prefs.trimSpaceBeforePunctuation
+    logic.deleteGestureByLetter = prefs.deleteGestureByLetter
+}
+
+private fun applyKeyboardViewPrefs(
+    view: KeyboardView,
+    prefs: KeyboardPrefs,
+) {
+    view.spaceDragMode = prefs.spaceDragMode
+    view.spaceDragSpeedPercent = prefs.spaceDragSpeed
+    view.deleteHold = prefs.deleteHold
+    view.wordDeleteIntervalMillis = prefs.wordDeleteInterval.toLong()
+}
+
 /**
  * The input method: Russian/English layouts with symbols pages, tap typing with prefix
  * suggestions, slide-to-type through the stt decoder and dictation through [VoiceInput].
@@ -480,10 +502,7 @@ class KeyboardService :
             logic.reset()
             SwipeTypingLog.onInputFinished()
             logic.shift.reset()
-            logic.suggestionsAllowed = profile.suggestionsAllowed
-            logic.nextWordsAllowed = keyboardPrefs.suggestNextWord
-            logic.autocorrectEnabled = keyboardPrefs.autocorrect
-            logic.trimSpaceBeforePunctuation = keyboardPrefs.trimSpaceBeforePunctuation
+            applyTypingPrefs(logic, keyboardPrefs, profile.suggestionsAllowed)
             tapSuggestOptions = keyboardPrefs.tapSuggestOptions()
             stripView?.suggestionTimeoutMillis = keyboardPrefs.suggestionTimeout.millis
             stripView?.voiceAvailable = micShown
@@ -927,9 +946,7 @@ class KeyboardService :
         view.spec = KeyboardLayouts.spec(language, mode)
         view.enterAction = profile.enterAction
         view.gestureEnabled = gesturesAvailable()
-        view.spaceDragMode = keyboardPrefs.spaceDragMode
-        view.deleteHold = keyboardPrefs.deleteHold
-        view.wordDeleteIntervalMillis = keyboardPrefs.wordDeleteInterval.toLong()
+        applyKeyboardViewPrefs(view, keyboardPrefs)
         decoder.setSlideEngine(keyboardPrefs.slideEngine)
         // A table downloaded or deleted in the settings since the last field.
         decoder.refreshBigrams()

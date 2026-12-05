@@ -326,7 +326,7 @@ private fun TypingSection(
                 onClick = links.clipboard,
             )
         }
-        hideable(rows, HideableItem.SPACE_DRAG) { SpaceDragRow() }
+        hideable(rows, HideableItem.SPACE_DRAG) { SpaceDragLinkRow(prefs, links.spaceDrag) }
         hideable(rows, HideableItem.FULLSCREEN) {
             SettingsLinkRow(
                 title = stringResource(R.string.settings_fullscreen),
@@ -355,34 +355,31 @@ private fun slideEngineLabel(engine: SlideEngine): Int =
         SlideEngine.EXPERIMENTAL_V2 -> R.string.slide_engine_experimental_v2
     }
 
-/** The choice of how the space bar moves the cursor. */
 @Composable
-private fun SpaceDragRow() {
-    val prefs = KeyboardPrefs(LocalContext.current)
-    var spaceDrag by remember { mutableStateOf(prefs.spaceDragMode) }
-    SettingsChoiceRow(
+private fun SpaceDragLinkRow(
+    prefs: KeyboardPrefs,
+    onClick: () -> Unit,
+) {
+    SettingsLinkRow(
         title = stringResource(R.string.settings_space_drag),
+        summary = spaceDragSummary(prefs.spaceDragMode, prefs.spaceDragSpeed),
         icon = R.drawable.ic_space_bar,
         prominent = true,
-        selected = spaceDrag,
-        choices =
-            listOf(
-                Choice(
-                    SpaceDragMode.TRACKPAD,
-                    stringResource(R.string.settings_space_drag_trackpad),
-                    stringResource(R.string.settings_space_drag_trackpad_summary),
-                ),
-                Choice(
-                    SpaceDragMode.LINEAR,
-                    stringResource(R.string.settings_space_drag_linear),
-                    stringResource(R.string.settings_space_drag_linear_summary),
-                ),
-            ),
-        onSelected = {
-            spaceDrag = it
-            prefs.spaceDragMode = it
-        },
+        onClick = onClick,
     )
+}
+
+@Composable
+private fun spaceDragSummary(
+    mode: SpaceDragMode,
+    speed: Int,
+): String {
+    val label = stringResource(spaceDragLabel(mode))
+    return if (speed == KeyboardPrefs.DEFAULT_SPACE_DRAG_SPEED) {
+        label
+    } else {
+        stringResource(R.string.settings_space_drag_summary_speed, label, speed)
+    }
 }
 
 /**

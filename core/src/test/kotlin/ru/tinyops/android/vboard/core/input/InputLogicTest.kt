@@ -9,7 +9,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** Mimics an EditText behind an InputConnection: one cursor and an optional composing region. */
-private class FakeEditor : TextEditor {
+internal class FakeEditor : TextEditor {
     val text = StringBuilder()
     var cursor = 0
     var composingStart = -1

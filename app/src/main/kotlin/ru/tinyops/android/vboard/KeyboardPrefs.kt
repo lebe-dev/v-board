@@ -27,6 +27,17 @@ class KeyboardPrefs(
         get() = SpaceDragMode.fromCode(prefs.getString(KEY_SPACE_DRAG, null))
         set(value) = prefs.edit { putString(KEY_SPACE_DRAG, value.code) }
 
+    /** Speed of moving the cursor with the space bar, in percent of the default speed. */
+    var spaceDragSpeed: Int
+        get() =
+            prefs
+                .getInt(KEY_SPACE_DRAG_SPEED, DEFAULT_SPACE_DRAG_SPEED)
+                .coerceIn(MIN_SPACE_DRAG_SPEED, MAX_SPACE_DRAG_SPEED)
+        set(value) =
+            prefs.edit {
+                putInt(KEY_SPACE_DRAG_SPEED, value.coerceIn(MIN_SPACE_DRAG_SPEED, MAX_SPACE_DRAG_SPEED))
+            }
+
     /** What holding the delete key does; deletes characters one by one by default. */
     var deleteHold: DeleteHoldMode
         get() = DeleteHoldMode.fromCode(prefs.getString(KEY_DELETE_HOLD, null))
@@ -42,6 +53,11 @@ class KeyboardPrefs(
             prefs.edit {
                 putInt(KEY_WORD_DELETE_INTERVAL, value.coerceIn(MIN_WORD_DELETE_INTERVAL, MAX_WORD_DELETE_INTERVAL))
             }
+
+    /** Whether backspace after a swiped word deletes one character instead of the whole word; off by default. */
+    var deleteGestureByLetter: Boolean
+        get() = prefs.getBoolean(KEY_DELETE_GESTURE_BY_LETTER, false)
+        set(value) = prefs.edit { putBoolean(KEY_DELETE_GESTURE_BY_LETTER, value) }
 
     /** Whether a finger sliding across letters types a word; on by default. */
     var slideEnabled: Boolean
@@ -208,12 +224,17 @@ class KeyboardPrefs(
         const val MAX_WORD_DELETE_INTERVAL = 400
         const val WORD_DELETE_INTERVAL_STEP = 25
         const val DEFAULT_WORD_DELETE_INTERVAL = 150
+        const val MIN_SPACE_DRAG_SPEED = 50
+        const val MAX_SPACE_DRAG_SPEED = 200
+        const val SPACE_DRAG_SPEED_STEP = 10
+        const val DEFAULT_SPACE_DRAG_SPEED = 100
 
         private const val FILE = "keyboard_prefs"
         private const val KEY_AUTO_CAPITALIZE = "auto_capitalize"
         private const val KEY_AUTOCORRECT = "autocorrect"
         private const val KEY_AUTOCORRECT_MIN_LENGTH = "autocorrect_min_length"
         private const val KEY_CLEAN_LINKS = "clean_links"
+        private const val KEY_DELETE_GESTURE_BY_LETTER = "delete_gesture_by_letter"
         private const val KEY_DELETE_HOLD = "delete_hold"
         private const val KEY_FULLSCREEN = "fullscreen_enabled"
         private const val KEY_FULLSCREEN_COLOR = "fullscreen_color"
@@ -226,6 +247,7 @@ class KeyboardPrefs(
         private const val KEY_SLIDE_ENABLED = "slide_enabled"
         private const val KEY_SLIDE_ENGINE = "slide_engine"
         private const val KEY_SPACE_DRAG = "space_drag_mode"
+        private const val KEY_SPACE_DRAG_SPEED = "space_drag_speed"
         private const val KEY_SPATIAL_TAP_MODEL = "spatial_tap_model"
         private const val KEY_STRIP_BUTTON_WIDTH = "strip_button_width"
         private const val KEY_WORD_DELETE_INTERVAL = "word_delete_interval_ms"

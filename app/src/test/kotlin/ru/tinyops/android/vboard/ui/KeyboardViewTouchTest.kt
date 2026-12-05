@@ -380,6 +380,30 @@ class KeyboardViewTouchTest {
     }
 
     @Test
+    fun `space drag speed scales cursor steps`() {
+        val (x, y) = center(space)
+        view.spaceDragMode = SpaceDragMode.LINEAR
+
+        view.spaceDragSpeedPercent = 100
+        touch(MotionEvent.ACTION_DOWN, x to y, 0)
+        ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS)
+        touch(MotionEvent.ACTION_MOVE, x + dp(40f) to y, 600)
+        touch(MotionEvent.ACTION_UP, x + dp(40f) to y, 650)
+        val normalChars = movedChars
+
+        movedChars = 0
+        view.spaceDragSpeedPercent = 200
+        touch(MotionEvent.ACTION_DOWN, x to y, 1_000)
+        ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS)
+        touch(MotionEvent.ACTION_MOVE, x + dp(40f) to y, 1_600)
+        touch(MotionEvent.ACTION_UP, x + dp(40f) to y, 1_650)
+        val fastChars = movedChars
+
+        assertTrue("normal=$normalChars fast=$fastChars", normalChars > 0)
+        assertEquals(normalChars * 2, fastChars)
+    }
+
+    @Test
     fun `the keyboard stays quiet for other keys while the cursor moves`() {
         val (x, y) = center(space)
         touch(MotionEvent.ACTION_DOWN, x to y)

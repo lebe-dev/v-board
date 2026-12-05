@@ -134,6 +134,16 @@ class KeyboardView(
     /** How a finger on the space bar moves the cursor. */
     var spaceDragMode: SpaceDragMode = SpaceDragMode.LINEAR
 
+    /** Speed of moving the cursor with the space bar, in percent of the default speed. */
+    var spaceDragSpeedPercent: Int = DEFAULT_SPACE_DRAG_SPEED_PERCENT
+        set(value) {
+            field = value
+            val multiplier = value / PERCENT_DIVISOR
+            linearDrag.speedMultiplier = multiplier
+            trackpadDrag.speedMultiplier = multiplier
+            edgeScroll.speedMultiplier = multiplier
+        }
+
     var geometry: KeyboardGeometry? = null
         private set
 
@@ -634,5 +644,7 @@ class KeyboardView(
         const val EDGE_MARGIN_X_DP = 48f
         const val EDGE_MARGIN_Y_DP = 32f
         const val EDGE_TICK_MILLIS = 16L
+        const val DEFAULT_SPACE_DRAG_SPEED_PERCENT = 100
+        const val PERCENT_DIVISOR = 100f
     }
 }

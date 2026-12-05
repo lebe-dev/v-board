@@ -23,7 +23,7 @@ The activity also owns the parts that do not fit a single screen:
 
 | Area | Screens |
 | --- | --- |
-| Typing | Keys, suggestions, autocorrect, delete key, slide engine, dictionary, emoji |
+| Typing | Keys, suggestions, autocorrect, space drag, delete key, slide engine, dictionary, emoji |
 | Appearance | Themes, emoji groups and single emoji |
 | Voice | Voice input, microphone button, animation, prompts, servers, remote recognition |
 | Text features | Dictation feature, proofread feature |

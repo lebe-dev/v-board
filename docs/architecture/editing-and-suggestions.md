@@ -34,7 +34,8 @@ mirror is what suggestions replace and what the strip sees. Rules:
   letter commits it first.
 - A swipe after a word without a trailing space inserts a "phantom space". The same happens before the
   first typed letter after a swipe. Punctuation never gets the phantom space.
-- Backspace on a swiped word deletes the whole word, not one character.
+- Backspace on a swiped word deletes the whole word by default, or one character when
+  `deleteGestureByLetter` is enabled (turning the remainder into normal composing text).
 - Text before the composing word is captured once, when the word starts, and used as context for
   completions.
 

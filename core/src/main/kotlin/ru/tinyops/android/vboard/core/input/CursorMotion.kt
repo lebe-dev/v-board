@@ -227,6 +227,9 @@ class CursorDrag(
     private val fastSpeed: Float = 2f,
     private val maxGain: Float = 1f,
 ) {
+    /** Scales how far the cursor moves for a given finger travel (1 is default). */
+    var speedMultiplier: Float = 1f
+
     private var lastX = 0f
     private var lastY = 0f
     private var lastTime = 0L
@@ -253,8 +256,10 @@ class CursorDrag(
         val elapsed = (time - lastTime).coerceAtLeast(1L).toFloat()
         val dx = x - lastX
         val dy = y - lastY
-        pendingX += dx * gain(abs(dx) / elapsed) / stepX
-        pendingY = (pendingY + dy * gain(abs(dy) / elapsed) / stepY).coerceIn(-MAX_PENDING_LINES, MAX_PENDING_LINES)
+        pendingX += dx * gain(abs(dx) / elapsed) * speedMultiplier / stepX
+        pendingY =
+            (pendingY + dy * gain(abs(dy) / elapsed) * speedMultiplier / stepY)
+                .coerceIn(-MAX_PENDING_LINES, MAX_PENDING_LINES)
         lastX = x
         lastY = y
         lastTime = time
@@ -303,6 +308,9 @@ class CursorEdgeScroll(
     marginX: Float,
     marginY: Float,
 ) {
+    /** Scales how fast the cursor scrolls while the finger rests near an edge (1 is default). */
+    var speedMultiplier: Float = 1f
+
     private val axisX = EdgeAxis(marginX)
     private val axisY = EdgeAxis(marginY)
     private var pendingX = 0f
@@ -334,8 +342,10 @@ class CursorEdgeScroll(
 
     /** Lets [millis] of scrolling pass; the steps are then read with [takeChars] and [takeLines]. */
     fun advance(millis: Long) {
-        pendingX += rate(axisX.depth, MIN_CHARS_PER_SECOND, MAX_CHARS_PER_SECOND) * millis / MILLIS_PER_SECOND
-        pendingY += rate(axisY.depth, MIN_LINES_PER_SECOND, MAX_LINES_PER_SECOND) * millis / MILLIS_PER_SECOND
+        pendingX +=
+            rate(axisX.depth, MIN_CHARS_PER_SECOND, MAX_CHARS_PER_SECOND) * speedMultiplier * millis / MILLIS_PER_SECOND
+        pendingY +=
+            rate(axisY.depth, MIN_LINES_PER_SECOND, MAX_LINES_PER_SECOND) * speedMultiplier * millis / MILLIS_PER_SECOND
     }
 
     fun takeChars(): Int {

@@ -8,10 +8,15 @@
     <string name="settings_edit_show">Show</string>
     <string name="settings_edit_hint">Tap a row to hide it or to show it again. The application section always stays.</string>
     <string name="settings_space_drag">Moving the cursor with the space bar</string>
+    <string name="settings_space_drag_mode">Mode</string>
     <string name="settings_space_drag_linear">Horizontal only</string>
     <string name="settings_space_drag_linear_summary">Hold or slide along the space bar: the cursor goes through the text to the left or right, from one line to the next.</string>
     <string name="settings_space_drag_trackpad">Default</string>
     <string name="settings_space_drag_trackpad_summary">Hold the space bar: the labels disappear and the keyboard works as a trackpad. A finger at its edge keeps the cursor going, so there is no need to lift it. Moving up and down works in multi-line fields.</string>
+    <string name="settings_space_drag_speed">Cursor speed</string>
+    <string name="settings_space_drag_speed_value">%1$s: %2$d%%</string>
+    <string name="settings_space_drag_speed_summary">How fast the cursor moves while you slide your finger or hold it near an edge</string>
+    <string name="settings_space_drag_summary_speed">%1$s · %2$d%%</string>
     <string name="settings_clipboard">Clipboard</string>
     <string name="settings_clipboard_link_summary">Recent clips on the suggestion strip and the clipboard history</string>
     <string name="settings_clipboard_off_summary">The clipboard button and recent clips are hidden, and copied items are not saved. The saved history is kept.</string>
@@ -235,6 +240,8 @@
     <string name="delete_hold_all_summary">After a long hold the whole text of the field is deleted at once, including the text after the cursor.</string>
     <string name="delete_hold_none">Nothing</string>
     <string name="delete_hold_none_summary">Holding does nothing, the key removes one character per tap. Protects from deleting too much by accident.</string>
+    <string name="delete_gesture_by_letter">Delete swiped words letter by letter</string>
+    <string name="delete_gesture_by_letter_summary">After typing a word with Slide to type, tapping delete removes one letter instead of the whole word.</string>
     <string name="slide_engine_title">Slide to type</string>
     <string name="slide_engine_section">Engine</string>
     <string name="slide_enabled">Slide to type</string>

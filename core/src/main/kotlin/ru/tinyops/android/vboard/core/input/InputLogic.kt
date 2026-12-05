@@ -105,6 +105,9 @@ class InputLogic(
     /** Whether accidental spaces right before punctuation are removed when typing `, . ! ? ; : …`. */
     var trimSpaceBeforePunctuation: Boolean = true
 
+    /** Whether backspace after a swiped word deletes one character instead of the whole word. */
+    var deleteGestureByLetter: Boolean = false
+
     private val composing = StringBuilder()
     private val composingTaps = ArrayList<TapPoint?>()
     private val autocorrect = AutocorrectState()
@@ -228,13 +231,17 @@ class InputLogic(
     fun backspace(editor: TextEditor) {
         phantomSpace = false
         when {
-            composingIsGesture -> {
+            composingIsGesture && !deleteGestureByLetter -> {
                 autocorrect.clearUndo()
                 editor.setComposingText("")
                 resetComposing()
             }
             composing.isNotEmpty() -> {
                 autocorrect.clearUndo()
+                if (composingIsGesture) {
+                    composingIsGesture = false
+                    repeat(composing.length) { composingTaps.add(null) }
+                }
                 composing.setLength(composing.length - 1)
                 if (composingTaps.isNotEmpty()) composingTaps.removeAt(composingTaps.lastIndex)
                 editor.setComposingText(composing)
@@ -356,6 +363,7 @@ class InputLogic(
         clearCorrections(dropStrip = !suggestionsAllowed)
         if (TextRules.needsSpaceBefore(editor.textBeforeCursor(1))) editor.commitText(" ")
         if (suggestionsAllowed) {
+            beforeComposing = editor.textBeforeCursor(CONTEXT_CHARS)?.toString().orEmpty()
             composing.append(word)
             composingIsGesture = true
             editor.setComposingText(word)

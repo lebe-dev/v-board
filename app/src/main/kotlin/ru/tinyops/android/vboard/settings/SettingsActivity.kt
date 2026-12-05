@@ -257,6 +257,7 @@ internal class TypingLinks(
     val quickReplies: () -> Unit,
     val autocorrect: () -> Unit,
     val slideEngine: () -> Unit,
+    val spaceDrag: () -> Unit,
     val fullscreen: () -> Unit,
     val deleteKey: () -> Unit,
 )
@@ -326,6 +327,7 @@ internal enum class Screen(
     SUGGESTIONS(MAIN),
     QUICK_REPLIES(MAIN),
     AUTOCORRECT(MAIN),
+    SPACE_DRAG(MAIN),
     DELETE_KEY(MAIN),
     PROMPTS(MAIN),
     SERVERS(MAIN),
@@ -416,7 +418,7 @@ private fun SettingsNavigation(
             Screen.INTEGRATIONS,
             -> StandalonePage(current, back)
             Screen.CLIPBOARD, Screen.EMOJI, Screen.EMOJI_GROUPS, Screen.EMOJI_SINGLE, Screen.SLIDE_ENGINE,
-            Screen.AUTOCORRECT, Screen.SUGGESTIONS, Screen.DELETE_KEY,
+            Screen.AUTOCORRECT, Screen.SUGGESTIONS, Screen.SPACE_DRAG, Screen.DELETE_KEY,
             ->
                 TypingPage(current, navigate = { screen = it }, onBack = back)
             Screen.QUICK_REPLIES ->
@@ -496,6 +498,7 @@ private fun mainLinks(
             quickReplies = { navigate(Screen.QUICK_REPLIES) },
             autocorrect = { navigate(Screen.AUTOCORRECT) },
             slideEngine = { navigate(Screen.SLIDE_ENGINE) },
+            spaceDrag = { navigate(Screen.SPACE_DRAG) },
             fullscreen = { navigate(Screen.FULLSCREEN) },
             deleteKey = { navigate(Screen.DELETE_KEY) },
         ),
@@ -560,6 +563,7 @@ private fun TypingPage(
         Screen.EMOJI_SINGLE -> EmojiSinglePickScreen(onBack)
         Screen.AUTOCORRECT -> AutocorrectScreen(onBack)
         Screen.SUGGESTIONS -> SuggestionsScreen(onBack)
+        Screen.SPACE_DRAG -> SpaceDragScreen(onBack)
         Screen.DELETE_KEY -> DeleteKeyScreen(onBack)
         else -> SlideEngineScreen(onBack)
     }

@@ -26,6 +26,7 @@ internal fun DeleteKeyScreen(onBack: () -> Unit) {
     val prefs = KeyboardPrefs(LocalContext.current)
     var mode by remember { mutableStateOf(prefs.deleteHold) }
     var interval by remember { mutableIntStateOf(prefs.wordDeleteInterval) }
+    var deleteGestureByLetter by remember { mutableStateOf(prefs.deleteGestureByLetter) }
     SettingsPage(title = stringResource(R.string.delete_key_title), onBack = onBack) {
         item {
             SettingsSection(null) {
@@ -58,6 +59,21 @@ internal fun DeleteKeyScreen(onBack: () -> Unit) {
                             prefs.wordDeleteInterval = it
                         }
                     }
+                }
+            }
+        }
+        item {
+            SettingsSection(stringResource(R.string.slide_engine_title)) {
+                item {
+                    SettingsSwitchRow(
+                        title = stringResource(R.string.delete_gesture_by_letter),
+                        summary = stringResource(R.string.delete_gesture_by_letter_summary),
+                        checked = deleteGestureByLetter,
+                        onCheckedChange = {
+                            deleteGestureByLetter = it
+                            prefs.deleteGestureByLetter = it
+                        },
+                    )
                 }
             }
         }
