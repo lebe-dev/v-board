@@ -151,7 +151,7 @@ android {
         minSdk = 34
         targetSdk = 36
         versionCode = 14
-        versionName = "1.3.0-beta.3"
+        versionName = "1.3.0"
         buildConfigField("String", "GIT_HASH", "\"${gitShortHash.get()}\"")
         buildConfigField("String", "SENTRY_DSN", "\"${sentryDsn.get()}\"")
         buildConfigField("String", "WORD_PAIRS_URL", "\"\"")
