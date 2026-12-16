@@ -22,7 +22,6 @@ internal fun KeysScreen(
                 item {
                     SettingsSwitchRow(
                         title = stringResource(R.string.keys_square_mode),
-                        summary = stringResource(R.string.keys_square_mode_summary),
                         checked = shapes.squareMode,
                         onCheckedChange = {
                             KeyboardThemes.setSquareModeKey(context, it)
