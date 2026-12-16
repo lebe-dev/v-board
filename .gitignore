@@ -29,8 +29,11 @@ app/src/main/assets/dict/
 !DEV.md
 !CONTRIBUTION.md
 !docs/**/*.md
+!openspec/**/*.md
 .claude
 __pycache__/
 
 /unison
 /tasks
+opencode.json
+.agents/plugins/hindsight/
