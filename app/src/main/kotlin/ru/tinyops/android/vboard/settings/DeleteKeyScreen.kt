@@ -103,6 +103,11 @@ private fun WordDeletePauseRow(
             stringResource(R.string.delete_word_pause_value, label, duration),
             style = MaterialTheme.typography.bodyLarge,
         )
+        Text(
+            stringResource(R.string.delete_word_pause_summary),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Slider(
             value = pauseMillis.toFloat(),
             onValueChange = { onChange(it.roundToInt()) },
