@@ -5,9 +5,10 @@ internal class WordDeletion private constructor(
     private val before: String,
     private val after: String,
 ) {
-    fun matches(editor: TextEditor): Boolean =
-        editor.textBeforeCursor(before.length.coerceAtLeast(1))?.toString() == before &&
-            editor.textAfterCursor(WORD_LOOKAHEAD)?.toString() == after
+    fun matches(editor: TextEditor): Boolean {
+        val around = readAround(editor, before.length.coerceAtLeast(1), WORD_LOOKAHEAD) ?: return false
+        return around.before.toString() == before && around.after.toString() == after
+    }
 
     companion object {
         fun capture(
@@ -17,12 +18,25 @@ internal class WordDeletion private constructor(
         ): WordDeletion? {
             if (!enabled) return null
             val lookback = maxOf(WORD_LOOKBACK, (composingLength ?: 0) + 2)
-            val before = editor.textBeforeCursor(lookback)?.toString() ?: return null
+            val around = readAround(editor, lookback, WORD_LOOKAHEAD) ?: return null
+            val before = around.before.toString()
             val wordLength = TextRules.backspaceWordLength(before, composingLength)
             if (wordLength == 0 || wordLength == lookback) return null
-            val after = editor.textAfterCursor(WORD_LOOKAHEAD)?.toString() ?: return null
+            val after = around.after.toString()
             if (TextRules.continuesWord(after)) return null
             return WordDeletion(before.dropLast(wordLength), after)
+        }
+
+        /** Reads both sides in one call when the editor supports it; null when it withholds either side. */
+        private fun readAround(
+            editor: TextEditor,
+            before: Int,
+            after: Int,
+        ): TextAround? {
+            if (editor is SurroundingTextProvider) return editor.textAroundCursor(before, after)
+            val prefix = editor.textBeforeCursor(before) ?: return null
+            val suffix = editor.textAfterCursor(after) ?: return null
+            return TextAround(prefix, suffix)
         }
 
         private const val WORD_LOOKBACK = 64

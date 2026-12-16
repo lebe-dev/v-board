@@ -20,6 +20,8 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.core.graphics.ColorUtils
 import ru.tinyops.android.vboard.R
+import ru.tinyops.android.vboard.core.emoji.EmojiCatalog
+import ru.tinyops.android.vboard.core.emoji.EmojiCategory
 import ru.tinyops.android.vboard.core.emoji.EmojiHidden
 import ru.tinyops.android.vboard.core.emoji.EmojiPins
 import ru.tinyops.android.vboard.core.emoji.EmojiRecents
@@ -69,6 +71,9 @@ class EmojiPanelView(
     private var recents = EmojiRecents()
     private var showingMine = true
     private var catalogSections: List<EmojiSection> = emptyList()
+    private var catalogCategories: List<EmojiCategory> = emptyList()
+    private var catalogSectionsFor: EmojiCatalog? = null
+    private var catalogSectionsHidden: EmojiHidden? = null
 
     // The chip of the user's own emoji comes before those of the categories, while it exists.
     private var firstCategoryChip = 0
@@ -119,23 +124,42 @@ class EmojiPanelView(
 
     private fun rebuild(keepScroll: Boolean) {
         val catalog = assets.catalog
-        val categories = hidden.categoriesIn(catalog)
+        refreshCatalogSections(catalog)
         val mine = mineSections()
-        catalogSections =
-            categories.map { category ->
-                EmojiSection(hidden.emojiIn(catalog, category).map { EmojiCell(it.text, it.image) })
-            }
         firstCategoryChip = if (mine.isEmpty()) 0 else 1
         val staysOnPage = keepScroll && (!showingMine || mine.isNotEmpty())
         showingMine = showingMine && mine.isNotEmpty()
         val titles =
-            listOfNotNull(R.string.emoji_chip_mine.takeIf { mine.isNotEmpty() }) + categories.map { it.chipTitle }
+            listOfNotNull(R.string.emoji_chip_mine.takeIf { mine.isNotEmpty() }) +
+                catalogCategories.map { it.chipTitle }
         chipRow.removeAllViews()
         val chipParams = { LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT) }
         for ((index, title) in titles.withIndex()) chipRow.addView(chip(title, index), chipParams())
         grid.pinned = pins.items.toSet()
         grid.setSections(if (showingMine) mine else catalogSections, staysOnPage)
         select(if (showingMine) 0 else grid.section + firstCategoryChip)
+    }
+
+    /** Rebuilds the catalog sections only when the hidden items or the catalog changed. */
+    private fun refreshCatalogSections(catalog: EmojiCatalog) {
+        if (catalogSectionsFor === catalog && catalogSectionsHidden == hidden) return
+        val sections = ArrayList<EmojiSection>(catalog.categories.size)
+        val categories = ArrayList<EmojiCategory>(catalog.categories.size)
+        for (category in catalog.categories) {
+            val visible =
+                if (category in hidden.categories) {
+                    emptyList()
+                } else {
+                    catalog.of(category).filter { it.text !in hidden.emoji && it.subcategory !in hidden.subcategories }
+                }
+            if (visible.isEmpty()) continue
+            categories += category
+            sections += EmojiSection(visible.map { EmojiCell(it.text, it.image) })
+        }
+        catalogSectionsFor = catalog
+        catalogSectionsHidden = hidden
+        catalogCategories = categories
+        catalogSections = sections
     }
 
     /** The groups of the user's own emoji: the pinned ones on plates, the recent ones that are not pinned. */

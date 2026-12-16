@@ -127,6 +127,31 @@ class CompletedWordDeletionTest {
         assertEquals("", editor.toString())
     }
 
+    @Test
+    fun `word deletion reads both sides around the cursor in one request`() {
+        var aroundCalls = 0
+        val providerEditor =
+            object : TextEditor by editor, SurroundingTextProvider {
+                override fun textAroundCursor(
+                    beforeLength: Int,
+                    afterLength: Int,
+                ): TextAround {
+                    aroundCalls++
+                    return TextAround(editor.textBeforeCursor(beforeLength), editor.textAfterCursor(afterLength))
+                }
+
+                override fun textBeforeCursor(length: Int): CharSequence? = error("separate lookup")
+
+                override fun textAfterCursor(length: Int): CharSequence? = error("separate lookup")
+            }
+        logic.suggestionsAllowed = false
+        editor.commitText("word A")
+
+        assertTrue(backspace(providerEditor))
+        assertEquals(2, aroundCalls)
+        assertEquals("word ", editor.toString())
+    }
+
     private fun backspace(target: TextEditor = editor): Boolean =
         logic.deleteBy(target, DeleteHoldMode.CHARACTERS, detectCompletedWord = true)
 }

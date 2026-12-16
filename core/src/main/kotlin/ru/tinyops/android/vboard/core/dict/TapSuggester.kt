@@ -33,11 +33,13 @@ class TapSuggester(
         options: TapSuggestOptions = TapSuggestOptions(),
     ): TapSuggestions {
         if (typed.isEmpty() || limit <= 0) return TapSuggestions(emptyList())
-        val context = previousContext(precedingText)
+        val previous =
+            if (bigrams != null || nextWords != null) BigramTable.previousWord(precedingText) else null
+        val context = previous?.let { bigrams?.context(it) }
         val known = dictionary.contains(typed)
         val pool = LinkedHashMap<String, Candidate>()
 
-        addExactCompletions(typed, precedingText, limit, context, pool)
+        addExactCompletions(typed, previous, limit, context, pool)
         if (options.corrections || options.autocorrect) {
             collectCorrections(typed, taps, known, options, context, pool)
         }
@@ -123,12 +125,11 @@ class TapSuggester(
 
     private fun addExactCompletions(
         typed: String,
-        precedingText: String,
+        previous: String?,
         limit: Int,
         context: BigramTable.Context?,
         pool: MutableMap<String, Candidate>,
     ) {
-        val previous = if (nextWords != null) BigramTable.previousWord(precedingText) else null
         val completions =
             if (previous != null && nextWords != null) {
                 nextWords.completions(previous, typed, limit + EXTRA_COMPLETIONS)

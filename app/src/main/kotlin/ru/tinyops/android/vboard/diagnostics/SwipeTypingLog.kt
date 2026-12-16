@@ -54,6 +54,14 @@ internal object SwipeTypingLog {
     private var store: SwipeLogStore? = null
     private var prefs: KeyboardPrefs? = null
 
+    /** Whether recording was active at the last check; read without a lock on the typing path. */
+    @Volatile
+    private var recording = false
+    private var outcomeChanged = false
+
+    /** Whether tracking calls can matter now, without taking the lock on every key press. */
+    val isTracking: Boolean get() = recording
+
     private val mutableState = MutableStateFlow(State())
     val state: StateFlow<State> = mutableState.asStateFlow()
 
@@ -147,22 +155,27 @@ internal object SwipeTypingLog {
     }
 
     fun onSuggestionPicked(word: String) {
+        if (!recording) return
         mutateTracker { tracker.onSuggestionPicked(word) }
     }
 
     fun onSwipeWordDeleted() {
+        if (!recording) return
         mutateTracker { tracker.onSwipeWordDeleted() }
     }
 
     fun onTypedWordCommitted(word: String) {
+        if (!recording) return
         mutateTracker { tracker.onTypedWordCommitted(word) }
     }
 
     fun onWordSettled() {
+        if (!recording) return
         synchronized(lock) { tracker.onWordSettled() }
     }
 
     fun onInputFinished() {
+        if (!recording) return
         synchronized(lock) { tracker.reset() }
     }
 
@@ -192,12 +205,12 @@ internal object SwipeTypingLog {
     private fun mutateTracker(block: () -> Unit) {
         var snapshot: List<SwipeLogEntry>? = null
         synchronized(lock) {
-            val before = buffer.snapshot()
+            outcomeChanged = false
             block()
-            val after = buffer.snapshot()
-            if (after != before) {
-                snapshot = after
-                publishLocked()
+            if (outcomeChanged) {
+                val current = buffer.snapshot()
+                snapshot = current
+                publishLocked(items = current)
             }
         }
         snapshot?.let(::persist)
@@ -208,7 +221,7 @@ internal object SwipeTypingLog {
         outcome: SwipeOutcome,
         finalWord: String,
     ) {
-        buffer.updateOutcome(id, outcome, finalWord)
+        if (buffer.updateOutcome(id, outcome, finalWord)) outcomeChanged = true
     }
 
     private fun persist(snapshot: List<SwipeLogEntry>) {
@@ -216,10 +229,13 @@ internal object SwipeTypingLog {
         io.execute { localStore.write(snapshot) }
     }
 
-    private fun publishLocked(nowMillis: Long = System.currentTimeMillis()) {
+    private fun publishLocked(
+        nowMillis: Long = System.currentTimeMillis(),
+        items: List<SwipeLogEntry> = buffer.snapshot(),
+    ) {
         val active = prefs?.isSwipeLogActive(nowMillis) == true
+        recording = active
         val until = if (active) prefs?.swipeLogUntilMillis ?: 0L else 0L
-        val items = buffer.snapshot()
         mutableState.value =
             State(
                 enabled = active,

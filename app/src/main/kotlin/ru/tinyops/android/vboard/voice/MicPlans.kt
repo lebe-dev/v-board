@@ -10,7 +10,7 @@ import ru.tinyops.android.vboard.core.voice.TextFeature
 import ru.tinyops.android.vboard.core.voice.find
 
 /** The settings the modes of the microphone depend on. */
-private val VoicePrefs.micSettings: MicSettings
+internal val VoicePrefs.micSettings: MicSettings
     get() =
         MicSettings(
             recordingMode = recordingMode,

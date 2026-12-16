@@ -47,6 +47,7 @@ import ru.tinyops.android.vboard.core.layout.KeyboardGeometry
 import ru.tinyops.android.vboard.core.layout.KeyboardLayouts
 import ru.tinyops.android.vboard.core.layout.KeyboardMode
 import ru.tinyops.android.vboard.core.layout.Language
+import ru.tinyops.android.vboard.core.voice.Improvement
 import ru.tinyops.android.vboard.diagnostics.SwipeCalibration
 import ru.tinyops.android.vboard.diagnostics.SwipeTypingLog
 import ru.tinyops.android.vboard.diagnostics.recordAfterDelete
@@ -77,8 +78,7 @@ import ru.tinyops.android.vboard.voice.VoicePrefs
 import ru.tinyops.android.vboard.voice.VoiceState
 import ru.tinyops.android.vboard.voice.icon
 import ru.tinyops.android.vboard.voice.label
-import ru.tinyops.android.vboard.voice.micEnhanced
-import ru.tinyops.android.vboard.voice.micHoldChoices
+import ru.tinyops.android.vboard.voice.micSettings
 import java.util.Locale
 
 /** What the settings say about the buttons of the strip. */
@@ -91,9 +91,13 @@ private fun SuggestionStripView.applyLook(
     clipboardColor = clipboard.iconColor
     micColor = voice.micColor
     voiceAnimation = voice.voiceAnimation
-    micEnhanced = voice.micEnhanced
-    val library = voice.prompts.library
-    micMenu = voice.micHoldChoices().map { MicMenuItem(it.mode.id, it.mode.label(context, library), it.mode.icon) }
+    val micSettings = voice.micSettings
+    val micButton = voice.micButton.button
+    micEnhanced = micButton.tapPlan(micSettings).improvement != Improvement.None
+    micMenu =
+        micButton.holdChoices(micSettings).map {
+            MicMenuItem(it.mode.id, it.mode.label(context, micSettings.library), it.mode.icon)
+        }
     proofreadColor = voice.proofreadColor
     secondRow = keyboard.stripSecondRow
     buttonWidthScale = keyboard.stripButtonWidth / PERCENT
@@ -130,6 +134,10 @@ private fun GestureDecoder.applyGeometry(
 }
 
 private inline fun InputLogic.trackTextKey(action: () -> Unit) {
+    if (!SwipeTypingLog.isTracking) {
+        action()
+        return
+    }
     val wasGesture = isComposingGesture
     val wasComposing = composingText
     action()
@@ -140,6 +148,7 @@ private inline fun InputLogic.trackDelete(
     step: DeleteHoldMode,
     action: () -> Boolean,
 ): Boolean {
+    if (!SwipeTypingLog.isTracking) return action()
     val wasGesture = isComposingGesture
     val completedWord = action()
     recordAfterDelete(step, wasGesture)
@@ -150,6 +159,10 @@ private inline fun InputLogic.trackSuggestion(
     word: String,
     action: () -> Unit,
 ) {
+    if (!SwipeTypingLog.isTracking) {
+        action()
+        return
+    }
     val wasGesture = isComposingGesture
     val wasComposing = isComposing
     action()

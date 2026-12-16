@@ -195,11 +195,6 @@ class BigramTable private constructor(
         private const val LOG_COUNT_STEP = 256.0
         private const val BYTE_MASK = 0xFF
         private val LOG_SMOOTHING = ln(SMOOTHING)
-
-        /** Where pairs stop when counting: no pair spans a sentence, a colon, brackets or quotes. */
-        private val BREAK = Regex("[.!?…\\n;:()«»\"]")
-        private val WHITESPACE = Regex("\\s+")
-        private val WORD = Regex("[а-я]+(?:-[а-я]+)*")
         private const val DASHES = "—–-"
 
         /**
@@ -208,27 +203,73 @@ class BigramTable private constructor(
          * do not count, as in the counts.
          */
         fun previousWord(precedingText: String): String? {
-            val tail = precedingText.takeLast(TAIL_CHARS)
-            val sentence =
-                tail.substring(
-                    BREAK
-                        .findAll(tail)
-                        .lastOrNull()
-                        ?.range
-                        ?.last
-                        ?.plus(1) ?: 0,
-                )
-            val token =
-                sentence
-                    .replace(',', ' ')
-                    .split(WHITESPACE)
-                    .lastOrNull { it.isNotEmpty() }
-                    ?.trim { it in DASHES }
-                    ?.lowercase()
-                    ?.replace('ё', 'е')
-                    ?: return null
-            return token.takeIf { WORD.matches(it) }
+            val start = (precedingText.length - TAIL_CHARS).coerceAtLeast(0)
+            val from = sentenceStart(precedingText, start)
+            val range = tokenBounds(precedingText, from) ?: return null
+            return readWord(precedingText, range)
         }
+
+        /** First index after the last sentence break in the tail, or [start] when there is none. */
+        private fun sentenceStart(
+            text: String,
+            start: Int,
+        ): Int {
+            var at = text.length - 1
+            while (at >= start && !isBreak(text[at])) at--
+            return at + 1
+        }
+
+        /** Bounds of the last non-empty token after [from], without the dashes around it. */
+        private fun tokenBounds(
+            text: String,
+            from: Int,
+        ): IntRange? {
+            var at = text.length - 1
+            while (at >= from && isSeparator(text[at])) at--
+            if (at < from) return null
+            val end = at
+            while (at >= from && !isSeparator(text[at])) at--
+            var start = at + 1
+            var last = end
+            while (start <= last && text[start] in DASHES) start++
+            while (last >= start && text[last] in DASHES) last--
+            return if (start > last) null else start..last
+        }
+
+        private fun readWord(
+            text: String,
+            range: IntRange,
+        ): String? {
+            val word = StringBuilder(range.last - range.first + 1)
+            var hyphen = false
+            for (index in range) {
+                val letter = text[index].lowercaseChar()
+                when {
+                    letter in 'а'..'я' || letter == 'ё' -> {
+                        word.append(if (letter == 'ё') 'е' else letter)
+                        hyphen = false
+                    }
+                    letter == '-' && !hyphen && word.isNotEmpty() -> {
+                        word.append(letter)
+                        hyphen = true
+                    }
+                    else -> return null
+                }
+            }
+            return if (hyphen) null else word.toString()
+        }
+
+        private fun isBreak(c: Char): Boolean =
+            when (c) {
+                '.', '!', '?', '…', '\n', ';', ':', '(', ')', '«', '»', '"' -> true
+                else -> false
+            }
+
+        private fun isSeparator(c: Char): Boolean =
+            when (c) {
+                ',', ' ', '\t', '\n', '\u000B', '\u000C', '\r' -> true
+                else -> false
+            }
 
         private const val TAIL_CHARS = 64
 

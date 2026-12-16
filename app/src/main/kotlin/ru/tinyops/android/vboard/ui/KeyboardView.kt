@@ -291,8 +291,11 @@ class KeyboardView(
     ) {
         if (gestureActive || popup != null || spaceDragPointerId != NO_POINTER) return
         // Rolling input: a new finger releases the keys still held.
-        pointers.values.toList().forEach { release(it) }
-        pointers.clear()
+        if (pointers.isNotEmpty()) {
+            val held = ArrayList(pointers.values)
+            held.forEach { release(it) }
+            pointers.clear()
+        }
 
         val key = geometry?.keyAt(x, y) ?: return
         val pointer = Pointer(id, key, x, y, time)
