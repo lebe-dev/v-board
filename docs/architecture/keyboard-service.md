@@ -143,7 +143,9 @@ entry simply disappears when any of them is missing.
 A horizontal drag on the space bar moves the cursor by character steps. In multiline fields a
 vertical drag moves by lines. Two modes exist:
 
-- `LINEAR` movement sends arrow key events through `CursorMotion` and passes from line to line.
+- `CursorMotion` uses absolute positions for horizontal movement when the editor reports the text
+  window offset. Otherwise it sends arrow keys and skips absolute line edge comparisons.
+- `LINEAR` movement passes from line to line.
 - `TRACKPAD` mode requests cursor updates from the editor, moves in any direction and keeps the
   cursor on the visual line. `CursorLines` tracks visible lines and `VisualLineGuard` limits
   horizontal steps to the line edges. This mode requires the editor to answer `requestCursorUpdates`;

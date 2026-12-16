@@ -119,6 +119,24 @@ class CursorMotionTest {
     }
 
     @Test
+    fun `a drag can reverse at the start when the editor hides offsets`() {
+        for (withinLine in listOf(false, true)) {
+            val editor = FakeCursorEditor("оаоа аоаоао аоаоа", 0, reportsOffset = false)
+            CursorMotion.moveHorizontally(editor, -3, withinLine)
+            assertTrue(editor.arrows.isEmpty())
+            CursorMotion.moveHorizontally(editor, 2, withinLine)
+            assertEquals(listOf(ArrowKey.RIGHT, ArrowKey.RIGHT), editor.arrows)
+        }
+    }
+
+    @Test
+    fun `an unknown window offset cannot match an absolute line edge`() {
+        val editor = FakeCursorEditor("abc", 1, reportsOffset = false)
+        CursorMotion.moveHorizontally(editor, -1, withinLine = true, lowEdge = 0)
+        assertEquals(listOf(ArrowKey.LEFT), editor.arrows)
+    }
+
+    @Test
     fun `an editor that hides offsets gets arrow keys, no more than the text allows`() {
         val editor = FakeCursorEditor("abc", 1, reportsOffset = false)
         CursorMotion.moveHorizontally(editor, 5)

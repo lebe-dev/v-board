@@ -81,13 +81,14 @@ object CursorMotion {
         val iterator = BreakIterator.getCharacterInstance()
         iterator.setText(window.text.toString())
         val start = if (forward) window.selectionEnd else window.selectionStart
+        val edge = if (forward) highEdge else lowEdge
         var position = start
         var walked = 0
         while (walked < abs(steps)) {
             val next =
                 when {
                     withinLine && atLineBreak(window.text, position, forward) -> BreakIterator.DONE
-                    window.offset + position == if (forward) highEdge else lowEdge -> BreakIterator.DONE
+                    window.offset >= 0 && window.offset + position == edge -> BreakIterator.DONE
                     forward -> iterator.following(position)
                     else -> iterator.preceding(position)
                 }
