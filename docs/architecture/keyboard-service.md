@@ -68,8 +68,8 @@ The touch model:
 - Backspace fires on press and repeats while held. `KeyboardView` sends `DeleteHoldMode.CHARACTERS`
   for a press and the configured word or all-text mode after the hold threshold.
 - Pressing a second key releases the first immediately, which supports fast two-thumb typing.
-- A finger that starts on a letter and travels more than half a key becomes a gesture. Points are
-  reported in view coordinates.
+- A gesture starts when the finger leaves the initial letter's hit box and travels at least half
+  the visible key width. Points are reported in view coordinates.
 - A finger on the space bar reports drag steps. The service turns them into cursor movement, or into
   line movement in multiline fields.
 

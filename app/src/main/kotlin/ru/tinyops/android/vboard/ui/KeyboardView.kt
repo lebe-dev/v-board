@@ -414,6 +414,7 @@ class KeyboardView(
         y: Float,
     ) {
         val pointer = pointers[id] ?: return
+        if (pointer.key.hitBox.contains(x, y)) return
         val threshold = pointer.key.bounds.width * GESTURE_THRESHOLD
         if (hypot(x - pointer.downX, y - pointer.downY) < threshold) return
         cancelLongPressTimer()

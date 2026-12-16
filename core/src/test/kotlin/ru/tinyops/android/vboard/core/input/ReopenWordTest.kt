@@ -109,6 +109,31 @@ class ReopenWordTest {
     }
 
     @Test
+    fun `typing continues without duplication when the editor finishes composing in place`() {
+        val editor = ReopenTestEditor(supportsComposingRegion = false)
+        val logic = InputLogic(completions = { _, _ -> emptyList() }, onSuggestions = {})
+        "hel".forEach { logic.typeCharacter(editor, it.toString()) }
+        editor.finishComposingText()
+        logic.onSelectionChanged(editor, selectionStart = 3, selectionEnd = 3, candidatesEnd = -1)
+        "lo".forEach { logic.typeCharacter(editor, it.toString()) }
+        logic.typeSpace(editor, 100)
+        assertEquals("hello ", editor.text.toString())
+    }
+
+    @Test
+    fun `lost composing region is restored without rewriting the prefix`() {
+        val editor = ReopenTestEditor(supportsComposingRegion = true)
+        val logic = InputLogic(completions = { _, _ -> emptyList() }, onSuggestions = {})
+        logic.typeCharacter(editor, "а")
+        editor.finishComposingText()
+        logic.onSelectionChanged(editor, selectionStart = 1, selectionEnd = 1, candidatesEnd = -1)
+        assertEquals("а", editor.composing)
+        logic.typeCharacter(editor, "б")
+        assertEquals("аб", editor.text.toString())
+        assertEquals(listOf(1, 2), editor.unbatchedCursors)
+    }
+
+    @Test
     fun `reopening a word marks the composing region in place when supported`() {
         val editor = ReopenTestEditor(supportsComposingRegion = true)
         val logic = InputLogic(completions = { _, _ -> emptyList() }, onSuggestions = {})

@@ -382,11 +382,6 @@ class InputLogic(
         strip.show(casedForShift(words, shift.state, locale))
     }
 
-    /**
-     * Reacts to a selection change reported by the editor. Updates without a composing region
-     * (`candidatesEnd == -1`) may be stale replies to earlier edits and are ignored; a cursor
-     * outside the composing region commits it.
-     */
     fun onSelectionChanged(
         editor: TextEditor,
         selectionStart: Int,
@@ -398,8 +393,7 @@ class InputLogic(
             if (candidatesEnd != -1) {
                 selectionStart != candidatesEnd || selectionEnd != candidatesEnd
             } else {
-                composing.isNotEmpty() &&
-                    editor.textBeforeCursor(composing.length)?.toString() != composing.toString()
+                lostComposingRegion(editor, composing, selectionEnd)
             }
         if (composing.isNotEmpty() && movedAway) {
             autocorrect.clearUndo()
@@ -590,6 +584,19 @@ private fun casedForShift(
     shiftState: ShiftState,
     locale: Locale,
 ): List<String> = words.take(InputLogic.SUGGESTIONS).map { TextRules.applyShift(it, shiftState, locale) }
+
+/** A matching suffix alone does not mean the editor will replace it on the next keystroke. */
+private fun lostComposingRegion(
+    editor: TextEditor,
+    composing: CharSequence,
+    selectionEnd: Int,
+): Boolean {
+    if (composing.isEmpty()) return false
+    if (editor.textBeforeCursor(composing.length)?.toString() != composing.toString()) return true
+    // A cursor before the end of the matching text belongs to an older update.
+    if (selectionEnd < composing.length) return false
+    return editor !is ComposingRegionEditor || !editor.setComposingRegionBeforeCursor(composing.length)
+}
 
 private fun commitPunctuation(
     editor: TextEditor,

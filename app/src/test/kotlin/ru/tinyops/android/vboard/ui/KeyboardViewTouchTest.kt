@@ -146,6 +146,17 @@ class KeyboardViewTouchTest {
     }
 
     @Test
+    fun `moving across the same letter stays a tap`() {
+        val key = view.geometry!!.keys.first { it.spec.output == "g" }
+        val bounds = key.bounds
+        val end = bounds.centerX + bounds.width * 0.35f to bounds.centerY
+        touch(MotionEvent.ACTION_DOWN, bounds.centerX - bounds.width * 0.35f to bounds.centerY)
+        touch(MotionEvent.ACTION_MOVE, end, 20)
+        touch(MotionEvent.ACTION_UP, end, 40)
+        assertEquals(listOf("key:CHARACTER:g"), events)
+    }
+
+    @Test
     fun `sliding across letters is a gesture, not a tap`() {
         touch(MotionEvent.ACTION_DOWN, center("h"))
         var t = 0L

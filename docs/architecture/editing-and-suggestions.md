@@ -26,6 +26,8 @@ mirror is what suggestions replace and what the strip sees. Rules:
 
 - A letter typed while `suggestionsAllowed` is false is committed immediately; there is no composing
   region and no suggestions.
+- If the editor drops the composing region in place, the keyboard tries to mark the matching text
+  again. If it cannot, it clears the local word to avoid inserting the prefix twice.
 - Space, enter, punctuation, a cursor move or picking a suggestion commits the composing word.
 - Deleting into the end of a committed word or typing at its end (when no word character follows the
   cursor) pulls that word back into the composing region so completions, corrections and replacement
