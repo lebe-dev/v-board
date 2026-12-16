@@ -43,6 +43,13 @@ class KeyboardPrefs(
         get() = DeleteHoldMode.fromCode(prefs.getString(KEY_DELETE_HOLD, null))
         set(value) = prefs.edit { putString(KEY_DELETE_HOLD, value.code) }
 
+    var wordDeletePauseMillis: Int
+        get() = prefs.getInt(KEY_WORD_DELETE_PAUSE, 0).coerceIn(0, MAX_WORD_DELETE_PAUSE_MILLIS)
+        set(value) =
+            prefs.edit {
+                putInt(KEY_WORD_DELETE_PAUSE, value.coerceIn(0, MAX_WORD_DELETE_PAUSE_MILLIS))
+            }
+
     /** Pause between words while the delete key is held in the word mode, in milliseconds. */
     var wordDeleteInterval: Int
         get() =
@@ -220,6 +227,8 @@ class KeyboardPrefs(
         const val MIN_BUTTON_WIDTH = 60
         const val MAX_BUTTON_WIDTH = 100
         const val BUTTON_WIDTH_STEP = 5
+        const val MAX_WORD_DELETE_PAUSE_MILLIS = 2000
+        const val WORD_DELETE_PAUSE_STEP_MILLIS = 100
         const val MIN_WORD_DELETE_INTERVAL = 50
         const val MAX_WORD_DELETE_INTERVAL = 400
         const val WORD_DELETE_INTERVAL_STEP = 25
@@ -251,6 +260,7 @@ class KeyboardPrefs(
         private const val KEY_SPATIAL_TAP_MODEL = "spatial_tap_model"
         private const val KEY_STRIP_BUTTON_WIDTH = "strip_button_width"
         private const val KEY_WORD_DELETE_INTERVAL = "word_delete_interval_ms"
+        private const val KEY_WORD_DELETE_PAUSE = "word_delete_pause_ms"
         private const val KEY_STRIP_SECOND_ROW = "strip_second_row"
         private const val KEY_SUGGEST_ALWAYS = "suggest_always"
         private const val KEY_SUGGEST_NEXT_WORD = "suggest_next_word"

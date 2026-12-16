@@ -59,11 +59,20 @@ class KeyboardView(
         fun onSpaceDragEnd()
     }
 
-    interface Listener : SpaceDragListener {
-        fun onKey(key: KeySpec)
+    interface DeleteListener {
+        /** Performs [step] and reports a completed word when [detectCompletedWord] is enabled. */
+        fun onDelete(
+            step: DeleteHoldMode,
+            detectCompletedWord: Boolean,
+        ): Boolean
 
-        /** The delete key deletes by [step]: a press always deletes a character, holding it goes on as set. */
-        fun onDelete(step: DeleteHoldMode)
+        fun confirmCompletedWordDeletion(): Boolean
+    }
+
+    interface Listener :
+        SpaceDragListener,
+        DeleteListener {
+        fun onKey(key: KeySpec)
 
         fun onAlternate(text: String)
 
@@ -125,12 +134,6 @@ class KeyboardView(
     /** Whether a finger sliding across letters is decoded as a gesture. */
     var gestureEnabled: Boolean = false
 
-    /** What holding the delete key does after the first character. */
-    var deleteHold: DeleteHoldMode = DeleteHoldMode.CHARACTERS
-
-    /** Pause between words while delete is held in the word mode. */
-    var wordDeleteIntervalMillis: Long = WORD_REPEAT_INTERVAL_MILLIS
-
     /** How a finger on the space bar moves the cursor. */
     var spaceDragMode: SpaceDragMode = SpaceDragMode.LINEAR
 
@@ -153,6 +156,10 @@ class KeyboardView(
 
     private val renderer = KeyRenderer(theme)
     private val handler = Handler(Looper.getMainLooper())
+    internal val deleteRepeat =
+        DeleteKeyRepeat(handler, { listener }) {
+            performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        }
 
     private class Pointer(
         val id: Int,
@@ -169,7 +176,6 @@ class KeyboardView(
     private val pointers = LinkedHashMap<Int, Pointer>()
     private var popup: AlternatesPopup? = null
     private var longPress: Runnable? = null
-    private var repeat: Runnable? = null
 
     private var gesturePointerId = NO_POINTER
     private var gestureStartTime = 0L
@@ -294,8 +300,8 @@ class KeyboardView(
         performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
 
         if (key.spec.type == KeyType.BACKSPACE) {
-            listener?.onDelete(DeleteHoldMode.CHARACTERS)
-            scheduleDeleteHold()
+            val completedWord = listener?.onDelete(DeleteHoldMode.CHARACTERS, deleteRepeat.detectsCompletedWord) == true
+            if (pointers[id] === pointer) deleteRepeat.start(completedWord)
         } else if (hasLongPress(key.spec)) {
             scheduleLongPress(pointer)
         }
@@ -467,7 +473,7 @@ class KeyboardView(
         cancelLongPressTimer()
         if (pointer.id == gesturePointerId) gesturePointerId = NO_POINTER
         if (pointer.key.spec.type == KeyType.BACKSPACE) {
-            cancelRepeat()
+            deleteRepeat.cancel()
         } else if (!pointer.longPressed) {
             lastTap = geometry?.let { KeyProximity.tapPoint(it, pointer.downX, pointer.downY) }
             listener?.onKey(pointer.key.spec)
@@ -478,7 +484,7 @@ class KeyboardView(
     private fun cancelTouches() {
         endSpaceDrag()
         cancelLongPressTimer()
-        cancelRepeat()
+        deleteRepeat.cancel()
         pointers.clear()
         popup = null
         gestureActive = false
@@ -548,33 +554,6 @@ class KeyboardView(
         longPress = null
     }
 
-    private fun scheduleDeleteHold() {
-        cancelRepeat()
-        val mode = deleteHold
-        if (mode == DeleteHoldMode.NONE) return
-        val runnable =
-            object : Runnable {
-                override fun run() {
-                    listener?.onDelete(mode)
-                    when (mode) {
-                        DeleteHoldMode.ALL -> {
-                            repeat = null
-                            performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                        }
-                        DeleteHoldMode.WORDS -> handler.postDelayed(this, wordDeleteIntervalMillis)
-                        else -> handler.postDelayed(this, REPEAT_INTERVAL_MILLIS)
-                    }
-                }
-            }
-        repeat = runnable
-        handler.postDelayed(runnable, if (mode == DeleteHoldMode.ALL) CLEAR_HOLD_MILLIS else REPEAT_START_MILLIS)
-    }
-
-    private fun cancelRepeat() {
-        repeat?.let { handler.removeCallbacks(it) }
-        repeat = null
-    }
-
     private fun startTrailFade() {
         stopTrailFade()
         trailFade =
@@ -614,12 +593,6 @@ class KeyboardView(
         const val NO_POINTER = -1
         const val DEFAULT_ROWS = 4
         const val LONG_PRESS_MILLIS = 350L
-        const val REPEAT_START_MILLIS = 400L
-        const val REPEAT_INTERVAL_MILLIS = 50L
-        const val WORD_REPEAT_INTERVAL_MILLIS = 150L
-
-        /** Clearing the field cannot be stopped halfway, so it waits longer than the repeat. */
-        const val CLEAR_HOLD_MILLIS = 800L
         const val TRAIL_FADE_MILLIS = 250L
 
         /** Travel, as a fraction of the key width, that turns a press into a gesture. */

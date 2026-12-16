@@ -34,6 +34,9 @@ class KeyboardViewTouchTest {
     private var downTime = 0L
     private var movedChars = 0
     private var movedLines = 0
+    private var deleteSteps = 0
+    private var completedWordSteps = emptySet<Int>()
+    private var pendingWordConfirmation = false
 
     private val space = KeyType.SPACE.name
 
@@ -52,9 +55,17 @@ class KeyboardViewTouchTest {
                     events += "key:${key.type}:${key.output}"
                 }
 
-                override fun onDelete(step: DeleteHoldMode) {
+                override fun onDelete(
+                    step: DeleteHoldMode,
+                    detectCompletedWord: Boolean,
+                ): Boolean {
                     events += "delete:$step"
+                    deleteSteps++
+                    return detectCompletedWord && deleteSteps in completedWordSteps
                 }
+
+                override fun confirmCompletedWordDeletion(): Boolean =
+                    pendingWordConfirmation.also { pendingWordConfirmation = false }
 
                 override fun onAlternate(text: String) {
                     events += "alt:$text"
@@ -214,6 +225,7 @@ class KeyboardViewTouchTest {
 
     @Test
     fun `backspace fires on press and repeats while held`() {
+        completedWordSteps = setOf(1, 3)
         touch(MotionEvent.ACTION_DOWN, center(KeyType.BACKSPACE.name))
         ShadowLooper.idleMainLooper(400 + 50 * 3, TimeUnit.MILLISECONDS)
         touch(MotionEvent.ACTION_UP, center(KeyType.BACKSPACE.name), 600)
@@ -221,8 +233,74 @@ class KeyboardViewTouchTest {
     }
 
     @Test
+    fun `holding delete pauses after each completed word then resumes`() {
+        view.deleteRepeat.wordPauseMillis = 1000L
+        completedWordSteps = setOf(2, 4)
+        val delete = center(KeyType.BACKSPACE.name)
+        touch(MotionEvent.ACTION_DOWN, delete)
+
+        ShadowLooper.idleMainLooper(400 + 999, TimeUnit.MILLISECONDS)
+        assertEquals(2, deleteSteps)
+        ShadowLooper.idleMainLooper(1 + 50 + 999, TimeUnit.MILLISECONDS)
+        assertEquals(4, deleteSteps)
+        ShadowLooper.idleMainLooper(1, TimeUnit.MILLISECONDS)
+        assertEquals(5, deleteSteps)
+        touch(MotionEvent.ACTION_UP, delete, 2450)
+    }
+
+    @Test
+    fun `a word deleted on press pauses the first repeat and a new press deletes immediately`() {
+        view.deleteRepeat.wordPauseMillis = 2000L
+        completedWordSteps = setOf(1)
+        val delete = center(KeyType.BACKSPACE.name)
+        touch(MotionEvent.ACTION_DOWN, delete)
+        ShadowLooper.idleMainLooper(1999, TimeUnit.MILLISECONDS)
+        assertEquals(1, deleteSteps)
+        touch(MotionEvent.ACTION_UP, delete, 1999)
+        ShadowLooper.idleMainLooper(2000, TimeUnit.MILLISECONDS)
+        assertEquals(1, deleteSteps)
+
+        touch(MotionEvent.ACTION_DOWN, delete)
+        assertEquals(2, deleteSteps)
+        touch(MotionEvent.ACTION_UP, delete, 20)
+    }
+
+    @Test
+    fun `late word confirmation extends the repeat deadline and field changes cancel it`() {
+        view.deleteRepeat.wordPauseMillis = 1000L
+        touch(MotionEvent.ACTION_DOWN, center(KeyType.BACKSPACE.name))
+        ShadowLooper.idleMainLooper(425, TimeUnit.MILLISECONDS)
+        assertEquals(2, deleteSteps)
+
+        view.deleteRepeat.onWordDeletionConfirmed()
+        ShadowLooper.idleMainLooper(999, TimeUnit.MILLISECONDS)
+        assertEquals(2, deleteSteps)
+        view.deleteRepeat.cancel()
+        ShadowLooper.idleMainLooper(1000, TimeUnit.MILLISECONDS)
+        assertEquals(2, deleteSteps)
+    }
+
+    @Test
+    fun `a repeat checks for a completed word before deleting more text`() {
+        view.deleteRepeat.wordPauseMillis = 100L
+        val delete = center(KeyType.BACKSPACE.name)
+        touch(MotionEvent.ACTION_DOWN, delete)
+        ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS)
+        assertEquals(2, deleteSteps)
+
+        pendingWordConfirmation = true
+        ShadowLooper.idleMainLooper(50 + 99, TimeUnit.MILLISECONDS)
+        assertEquals(2, deleteSteps)
+        ShadowLooper.idleMainLooper(1, TimeUnit.MILLISECONDS)
+        assertEquals(3, deleteSteps)
+        touch(MotionEvent.ACTION_UP, delete, 550)
+    }
+
+    @Test
     fun `holding delete in the word mode deletes words after the first character`() {
-        view.deleteHold = DeleteHoldMode.WORDS
+        view.deleteRepeat.mode = DeleteHoldMode.WORDS
+        view.deleteRepeat.wordPauseMillis = 2000L
+        completedWordSteps = setOf(1, 2)
         holdBackspace(400 + 150 * 2)
         assertEquals("delete:CHARACTERS", events.first())
         assertTrue("events=$events", events.size >= 3 && events.drop(1).all { it == "delete:WORDS" })
@@ -230,8 +308,8 @@ class KeyboardViewTouchTest {
 
     @Test
     fun `the word mode follows the chosen interval`() {
-        view.deleteHold = DeleteHoldMode.WORDS
-        view.wordDeleteIntervalMillis = 50L
+        view.deleteRepeat.mode = DeleteHoldMode.WORDS
+        view.deleteRepeat.wordIntervalMillis = 50L
         holdBackspace(400 + 50 * 6)
         assertEquals("delete:CHARACTERS", events.first())
         assertTrue("events=$events", events.drop(1).count { it == "delete:WORDS" } >= 6)
@@ -239,21 +317,21 @@ class KeyboardViewTouchTest {
 
     @Test
     fun `holding delete in the clear mode deletes everything once`() {
-        view.deleteHold = DeleteHoldMode.ALL
+        view.deleteRepeat.mode = DeleteHoldMode.ALL
         holdBackspace(2000)
         assertEquals(listOf("delete:CHARACTERS", "delete:ALL"), events)
     }
 
     @Test
     fun `a short press in the clear mode deletes one character`() {
-        view.deleteHold = DeleteHoldMode.ALL
+        view.deleteRepeat.mode = DeleteHoldMode.ALL
         holdBackspace(300)
         assertEquals(listOf("delete:CHARACTERS"), events)
     }
 
     @Test
     fun `holding delete does nothing more when the hold is off`() {
-        view.deleteHold = DeleteHoldMode.NONE
+        view.deleteRepeat.mode = DeleteHoldMode.NONE
         holdBackspace(2000)
         assertEquals(listOf("delete:CHARACTERS"), events)
     }

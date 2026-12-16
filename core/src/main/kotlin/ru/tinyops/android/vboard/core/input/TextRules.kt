@@ -71,6 +71,24 @@ object TextRules {
         return end - i
     }
 
+    /** Length of an entire word that one backspace can remove. */
+    internal fun backspaceWordLength(
+        before: CharSequence,
+        composingLength: Int?,
+    ): Int {
+        if (before.lastOrNull()?.isWordPart() != true) return 0
+        val length = wordBeforeLength(before)
+        if (composingLength != null) return if (length == composingLength) length else 0
+        val word = before.takeLast(length)
+        return if (word.drop(1).all { it.isCombiningMark() }) length else 0
+    }
+
+    /** True when [after] continues a word from the other side of the cursor. */
+    internal fun continuesWord(after: CharSequence): Boolean {
+        val first = after.firstOrNull() ?: return false
+        return first.isWordPart() || (first in WORD_JOINERS && after.getOrNull(1)?.isWordPart() == true)
+    }
+
     private fun Char.isWordPart(): Boolean = isLetterOrDigit() || this == '_' || isCombiningMark()
 
     /** A hyphen or an apostrophe inside a word, as in "кто-то" or "don't". */

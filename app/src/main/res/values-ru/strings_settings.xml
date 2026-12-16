@@ -226,6 +226,9 @@
     <string name="settings_fullscreen_summary">Добавляет в полосу кнопку, которая открывает текст поля над клавишами, до верхнего края экрана. В некоторых приложениях может работать неправильно.</string>
     <string name="settings_fullscreen_icon_place">Место значка полного экрана</string>
     <string name="delete_key_title">Удаление текста</string>
+    <string name="delete_word_pause">Пауза после удаления слова</string>
+    <string name="delete_word_pause_duration">%1$.1f с</string>
+    <string name="delete_word_pause_value">%1$s: %2$s</string>
     <string name="delete_words_speed">Скорость удаления слов</string>
     <string name="delete_words_speed_value">%1$s: %2$.1f слов в секунду</string>
     <string name="delete_words_speed_summary">Как быстро исчезают слова, пока вы удерживаете клавишу удаления</string>

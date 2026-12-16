@@ -206,6 +206,7 @@ class SettingsBackupTest {
         voice.micButton.button = micButton
         KeyboardPrefs(context).deleteHold = DeleteHoldMode.WORDS
         KeyboardPrefs(context).wordDeleteInterval = 75
+        KeyboardPrefs(context).wordDeletePauseMillis = 1200
         KeyboardPrefs(context).deleteGestureByLetter = true
         KeyboardPrefs(context).spaceDragSpeed = 160
         KeyboardThemes.select(context, KeyboardThemes.MINT)
@@ -233,6 +234,7 @@ class SettingsBackupTest {
         assertEquals(micButton, restored.micButton.button)
         assertEquals(DeleteHoldMode.WORDS, KeyboardPrefs(context).deleteHold)
         assertEquals(75, KeyboardPrefs(context).wordDeleteInterval)
+        assertEquals(1200, KeyboardPrefs(context).wordDeletePauseMillis)
         assertTrue(KeyboardPrefs(context).deleteGestureByLetter)
         assertEquals(160, KeyboardPrefs(context).spaceDragSpeed)
         assertEquals(theme, KeyboardThemes.selected(context))

@@ -111,6 +111,7 @@ class InputLogic(
     private val composing = StringBuilder()
     private val composingTaps = ArrayList<TapPoint?>()
     private val autocorrect = AutocorrectState()
+    private var pendingWordDeletion: WordDeletion? = null
     private var composingIsGesture = false
     private var phantomSpace = false
 
@@ -229,14 +230,35 @@ class InputLogic(
     }
 
     fun backspace(editor: TextEditor) {
+        deleteBy(editor, DeleteHoldMode.CHARACTERS)
+    }
+
+    /** Performs one delete step and optionally reports a completed word in character mode. */
+    fun deleteBy(
+        editor: TextEditor,
+        mode: DeleteHoldMode,
+        detectCompletedWord: Boolean = false,
+    ): Boolean {
+        pendingWordDeletion = null
+        if (mode != DeleteHoldMode.CHARACTERS) {
+            when (mode) {
+                DeleteHoldMode.WORDS -> deleteWord(editor)
+                DeleteHoldMode.ALL -> deleteAll(editor)
+                DeleteHoldMode.NONE, DeleteHoldMode.CHARACTERS -> Unit
+            }
+            return false
+        }
+
         phantomSpace = false
         when {
             composingIsGesture && !deleteGestureByLetter -> {
+                pendingWordDeletion = WordDeletion.capture(editor, detectCompletedWord, composing.length)
                 autocorrect.clearUndo()
                 editor.setComposingText("")
                 resetComposing()
             }
             composing.isNotEmpty() -> {
+                pendingWordDeletion = WordDeletion.capture(editor, detectCompletedWord && composing.length == 1, 1)
                 autocorrect.clearUndo()
                 if (composingIsGesture) {
                     composingIsGesture = false
@@ -253,24 +275,21 @@ class InputLogic(
             }
             suggestionsAllowed && reopenWord(editor, dropLast = 1, extraLength = 0, commitDeleted = true) -> Unit
             else -> {
+                pendingWordDeletion = WordDeletion.capture(editor, detectCompletedWord)
                 editor.sendBackspace()
                 clearCorrections()
                 strip.dropNextWords()
             }
         }
+        return confirmCompletedWordDeletion(editor)
     }
 
-    /** One step of the delete key: a character, a word or the whole text. */
-    fun deleteBy(
-        editor: TextEditor,
-        mode: DeleteHoldMode,
-    ) {
-        when (mode) {
-            DeleteHoldMode.CHARACTERS -> backspace(editor)
-            DeleteHoldMode.WORDS -> deleteWord(editor)
-            DeleteHoldMode.ALL -> deleteAll(editor)
-            DeleteHoldMode.NONE -> Unit
-        }
+    /** Checks for a completed word after an editor applies a deferred backspace. */
+    fun confirmCompletedWordDeletion(editor: TextEditor): Boolean {
+        val deletion = pendingWordDeletion ?: return false
+        if (!deletion.matches(editor)) return false
+        pendingWordDeletion = null
+        return true
     }
 
     /** Deletes the word before the cursor with the spaces after it; a word being typed goes as a whole. */
@@ -476,6 +495,7 @@ class InputLogic(
     fun reset() {
         autocorrect.reset()
         resetComposing()
+        pendingWordDeletion = null
         singleCorrection.invalidate()
         phantomSpace = false
         lastSpaceAt = Long.MIN_VALUE

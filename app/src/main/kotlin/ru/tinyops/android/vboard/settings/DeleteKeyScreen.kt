@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import ru.tinyops.android.vboard.KeyboardPrefs
 import ru.tinyops.android.vboard.R
 import ru.tinyops.android.vboard.core.input.DeleteHoldMode
@@ -26,6 +27,7 @@ internal fun DeleteKeyScreen(onBack: () -> Unit) {
     val prefs = KeyboardPrefs(LocalContext.current)
     var mode by remember { mutableStateOf(prefs.deleteHold) }
     var interval by remember { mutableIntStateOf(prefs.wordDeleteInterval) }
+    var pauseMillis by remember { mutableIntStateOf(prefs.wordDeletePauseMillis) }
     var deleteGestureByLetter by remember { mutableStateOf(prefs.deleteGestureByLetter) }
     SettingsPage(title = stringResource(R.string.delete_key_title), onBack = onBack) {
         item {
@@ -46,6 +48,14 @@ internal fun DeleteKeyScreen(onBack: () -> Unit) {
                                 prefs.deleteHold = option
                             },
                         )
+                    }
+                }
+                if (mode == DeleteHoldMode.CHARACTERS) {
+                    item {
+                        WordDeletePauseRow(pauseMillis) {
+                            pauseMillis = it
+                            prefs.wordDeletePauseMillis = it
+                        }
                     }
                 }
             }
@@ -77,6 +87,33 @@ internal fun DeleteKeyScreen(onBack: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun WordDeletePauseRow(
+    pauseMillis: Int,
+    onChange: (Int) -> Unit,
+) {
+    val max = KeyboardPrefs.MAX_WORD_DELETE_PAUSE_MILLIS
+    val label = stringResource(R.string.delete_word_pause)
+    val duration = stringResource(R.string.delete_word_pause_duration, pauseMillis / MILLIS_PER_SECOND)
+    SettingsTileContent {
+        Text(
+            stringResource(R.string.delete_word_pause_value, label, duration),
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        Slider(
+            value = pauseMillis.toFloat(),
+            onValueChange = { onChange(it.roundToInt()) },
+            valueRange = 0f..max.toFloat(),
+            steps = max / KeyboardPrefs.WORD_DELETE_PAUSE_STEP_MILLIS - 1,
+            modifier =
+                Modifier.semantics {
+                    contentDescription = label
+                    stateDescription = duration
+                },
+        )
     }
 }
 

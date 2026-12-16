@@ -138,11 +138,12 @@ private inline fun InputLogic.trackTextKey(action: () -> Unit) {
 
 private inline fun InputLogic.trackDelete(
     step: DeleteHoldMode,
-    action: () -> Unit,
-) {
+    action: () -> Boolean,
+): Boolean {
     val wasGesture = isComposingGesture
-    action()
+    val completedWord = action()
     recordAfterDelete(step, wasGesture)
+    return completedWord
 }
 
 private inline fun InputLogic.trackSuggestion(
@@ -226,8 +227,26 @@ private fun applyKeyboardViewPrefs(
 ) {
     view.spaceDragMode = prefs.spaceDragMode
     view.spaceDragSpeedPercent = prefs.spaceDragSpeed
-    view.deleteHold = prefs.deleteHold
-    view.wordDeleteIntervalMillis = prefs.wordDeleteInterval.toLong()
+    view.deleteRepeat.mode = prefs.deleteHold
+    view.deleteRepeat.wordIntervalMillis = prefs.wordDeleteInterval.toLong()
+    view.deleteRepeat.wordPauseMillis = prefs.wordDeletePauseMillis.toLong()
+}
+
+private fun InputLogic.resetForInput(view: KeyboardView?) {
+    view?.deleteRepeat?.cancel()
+    reset()
+}
+
+private fun InputLogic.updateSelection(
+    editor: ConnectionEditor,
+    view: KeyboardView?,
+    start: Int,
+    end: Int,
+    candidatesEnd: Int,
+    cursorDragging: Boolean,
+) {
+    if (confirmCompletedWordDeletion(editor)) view?.deleteRepeat?.onWordDeletionConfirmed()
+    onSelectionChanged(editor, start, end, candidatesEnd, correct = !cursorDragging)
 }
 
 /**
@@ -499,7 +518,7 @@ class KeyboardService :
             // A theme picked in the settings applies the next time the keyboard shows up.
             if (themeKey != null && KeyboardThemes.selected(this).key != themeKey) setInputView(onCreateInputView())
             keyboardView?.emojiEnabled = emojiPrefs.enabled
-            logic.reset()
+            logic.resetForInput(keyboardView)
             SwipeTypingLog.onInputFinished()
             logic.shift.reset()
             applyTypingPrefs(logic, keyboardPrefs, profile.suggestionsAllowed)
@@ -528,7 +547,7 @@ class KeyboardService :
         voice.onHidden()
         textActions.reset()
         editor()?.let { logic.commitComposing(it) }
-        logic.reset()
+        logic.resetForInput(keyboardView)
         SwipeTypingLog.onInputFinished()
         super.onFinishInputView(finishingInput)
         fullscreen.leave(applyNow = finishingInput)
@@ -543,9 +562,7 @@ class KeyboardService :
         candidatesEnd: Int,
     ) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
-        editor()?.let {
-            logic.onSelectionChanged(it, newSelStart, newSelEnd, candidatesEnd, correct = !cursorDragging)
-        }
+        editor()?.let { logic.updateSelection(it, keyboardView, newSelStart, newSelEnd, candidatesEnd, cursorDragging) }
         if (!logic.isComposingGesture) SwipeTypingLog.onWordSettled()
         textActions.onSelectionChanged(newSelEnd)
         // Asking the editor about capitalization for every step would only slow the cursor down.
@@ -591,12 +608,19 @@ class KeyboardService :
         syncShift()
     }
 
-    override fun onBackspace() = onDelete(DeleteHoldMode.CHARACTERS)
-
-    override fun onDelete(step: DeleteHoldMode) {
-        textActions.reset()
-        logic.trackDelete(step) { editor()?.let { logic.deleteBy(it, step) } }
+    override fun onBackspace() {
+        onDelete(DeleteHoldMode.CHARACTERS, detectCompletedWord = false)
     }
+
+    override fun onDelete(
+        step: DeleteHoldMode,
+        detectCompletedWord: Boolean,
+    ): Boolean {
+        textActions.reset()
+        return logic.trackDelete(step) { editor()?.let { logic.deleteBy(it, step, detectCompletedWord) } == true }
+    }
+
+    override fun confirmCompletedWordDeletion(): Boolean = editor()?.let(logic::confirmCompletedWordDeletion) == true
 
     override fun onShiftLongPress() {
         logic.shift.onLongPress()
