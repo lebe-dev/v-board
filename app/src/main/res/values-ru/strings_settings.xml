@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <string name="settings_title">Настройки</string>
     <string name="settings_space_drag">Перемещение курсора пробелом</string>
     <string name="settings_space_drag_mode">Режим</string>
@@ -28,7 +28,7 @@
     <string name="settings_cancel">Отмена</string>
 
     <string name="settings_appearance">Внешний вид</string>
-    <string name="settings_voice_link_summary">Офлайн-распознавание речи, диктовка и обработка текста</string>
+    <string name="settings_voice_link_summary">Распознавание речи, микрофон и завершение диктовки</string>
 
     <string name="keys_title">Клавиши</string>
     <string name="keys_link_summary">Форма клавиш "?123" и действия</string>
@@ -68,14 +68,14 @@
 
     <string name="settings_voice">Голосовой ввод</string>
     <string name="settings_voice_status">Состояние</string>
-    <string name="settings_voice_summary">Нажмите микрофон в правом верхнем углу клавиатуры и говорите. Речь распознаёт системный сервис телефона, обычно Google: звук может отправляться на его серверы. В разделе «Распознавание» можно выбрать другой вариант.</string>
-    <string name="settings_voice_summary_remote">Нажмите микрофон в правом верхнем углу клавиатуры и говорите. Речь распознаёт ваш сервер: каждая фраза отправляется туда.</string>
-    <string name="settings_voice_summary_govorun">Нажмите микрофон в правом верхнем углу клавиатуры и говорите. Речь распознаётся на устройстве приложением Говорун, без интернета. Звук остаётся на телефоне.</string>
+    <string name="settings_voice_summary">Речь распознаёт системный сервис. Он может отправлять аудио на свои серверы.</string>
+    <string name="settings_voice_summary_remote">Аудио каждой фразы отправляется на выбранный сервер.</string>
+    <string name="settings_voice_summary_govorun">Говорун распознаёт русскую речь офлайн. Аудио остаётся на телефоне.</string>
     <string name="settings_system_ready">Системное распознавание готово · на языке раскладки</string>
     <string name="settings_system_unavailable">На телефоне нет системного распознавания: выберите Говорун или свой сервер</string>
     <string name="settings_engine">Движок распознавания</string>
-    <string name="settings_engine_system">Система (Google)</string>
-    <string name="settings_engine_system_summary">Работает сразу и на языке раскладки. Звук может уходить на серверы Google</string>
+    <string name="settings_engine_system">Системное распознавание</string>
+    <string name="settings_engine_system_summary">Использует язык раскладки. Системный сервис может отправлять аудио на свои серверы.</string>
     <string name="settings_engine_govorun">Говорун</string>
     <string name="settings_engine_govorun_summary">Отдельное приложение, только русский. Работает без интернета, но его нужно установить и подключить</string>
     <string name="settings_model_remote">Распознавание на сервере · нужен интернет</string>
@@ -90,15 +90,15 @@
     <string name="settings_microphone_granted">Доступ к микрофону разрешён</string>
     <string name="settings_microphone_needed">Клавиатуре нужен доступ к микрофону</string>
     <string name="settings_microphone_allow">Разрешить микрофон</string>
-    <string name="settings_microphone_why">Android не разрешает клавиатуре запрашивать разрешения, поэтому голосовой ввод просит его здесь. Звук записывается только во время диктовки.</string>
+    <string name="settings_microphone_why">Микрофон используется только во время диктовки.</string>
 
     <string name="settings_recognition">Распознавание</string>
     <string name="settings_microphone">Микрофон</string>
     <string name="settings_microphone_summary">Для следующей записи. Если гарнитура недоступна, используется телефон</string>
     <string name="settings_microphone_phone">Телефон</string>
     <string name="settings_microphone_headset">Гарнитура, если подключена</string>
-    <string name="settings_pause">Пауза после речи</string>
-    <string name="settings_pause_summary">Длинная пауза помогает говорить медленнее, не разрывая фразу</string>
+    <string name="settings_pause">Пауза в конце фразы</string>
+    <string name="settings_pause_summary">Сколько ждать в тишине перед завершением фразы.</string>
     <string name="settings_pause_auto">Авто</string>
     <string name="settings_pause_short">Короткая · 0,5 с</string>
     <string name="settings_pause_medium">Средняя · 1 с</string>
@@ -110,8 +110,8 @@
     <string name="settings_mode">Завершение диктовки</string>
     <string name="settings_mode_after_pause">После паузы</string>
     <string name="settings_mode_repeat_tap">Повторным нажатием</string>
-    <string name="settings_mode_after_pause_summary">Классический режим: каждая фраза вставляется после паузы</string>
-    <string name="settings_mode_repeat_tap_summary">Нажмите микрофон, договорите и снова нажмите его, чтобы вставить текст. × отменяет</string>
+    <string name="settings_mode_after_pause_summary">Текст каждой фразы вставляется автоматически.</string>
+    <string name="settings_mode_repeat_tap_summary">Нажмите микрофон ещё раз, чтобы вставить текст. Нажмите ×, чтобы отменить диктовку.</string>
 
     <string name="settings_long_recording">Длительная запись</string>
     <string name="settings_voice_enabled">Голосовой ввод</string>
@@ -157,8 +157,8 @@
     <string name="feature_dictation">Диктовка</string>
     <string name="feature_proofread">Вычитка</string>
     <string name="feature_off">Выкл</string>
-    <string name="feature_dictation_summary">Распознанный текст уходит на сервер, вставляется его ответ. Работает с любым распознаванием и режимом диктовки; в режиме «После паузы» каждая фраза улучшается отдельно. Если сервер не ответил, вставляется распознанный текст</string>
-    <string name="feature_proofread_summary">Кнопка рядом с микрофоном отправляет на сервер выделенный текст или всё поле и заменяет его ответом. Та же кнопка возвращает исходный текст, пока вы не продолжили набор</string>
+    <string name="feature_dictation_summary">Сервер получает распознанный текст. Клавиатура вставляет ответ сервера или исходный текст, если ответа нет. В режиме "После паузы" фразы отправляются по одной.</string>
+    <string name="feature_proofread_summary">Кнопка вычитки отправляет на сервер выделенный текст или всё поле и заменяет отправленный текст ответом. Нажмите кнопку ещё раз, чтобы вернуть исходный текст до продолжения набора.</string>
     <string name="feature_server">Сервер</string>
     <string name="feature_save">Сохранить</string>
     <string name="server_enabled">Улучшать диктовку</string>
@@ -200,7 +200,7 @@
     <string name="remote_enabled">Распознавать на сервере</string>
     <string name="remote_enabled_summary">Каждая фраза отправляется на сервер. Если сервер не ответил, фраза не вставляется</string>
     <string name="remote_language">Язык речи</string>
-    <string name="remote_language_summary" tools:ignore="TypographyDashes">Код ISO 639-1, например ru или en. Пусто — сервер определит сам</string>
+    <string name="remote_language_summary">Код языка, например ru или en. Пустое поле включает автоопределение.</string>
     <string name="remote_mode">Что отправлять</string>
     <string name="remote_mode_raw">Только голос</string>
     <string name="remote_mode_raw_summary">Сервер получает аудио без дополнительных указаний</string>
@@ -310,7 +310,7 @@
     <string name="settings_prompts">Промпты</string>
     <string name="settings_prompts_link_summary">Коллекция промптов для голосового ввода и улучшения текста</string>
     <string name="prompts_section">Ваши промпты</string>
-    <string name="prompts_note">Дайте промпту короткое название и напишите его текст. Затем выберите его на страницах «Диктовки», «Вычитки» и «Распознавания на сервере». В одном месте можно выбрать несколько промптов: их тексты объединяются в один.</string>
+    <string name="prompts_note">Промпты можно выбрать для диктовки, вычитки и распознавания на сервере. Если выбрано несколько, их тексты объединяются.</string>
     <string name="prompts_empty">Промптов пока нет</string>
     <string name="prompt_results_section">Результаты промптов</string>
     <string name="prompt_results_keep">Сохранять результаты промптов</string>
@@ -368,7 +368,7 @@
     <string name="server_delete_used">«%1$s» будет удалён с этого устройства вместе с сохранённым API-ключом. Будет выключено: %2$s.</string>
     <string name="server_picker_title">Сервер</string>
     <string name="server_picker_empty">Сначала добавьте сервер</string>
-    <string name="server_notice">Выбрав этот сервер для функции, вы соглашаетесь отправлять на него данные: текст для улучшения или аудио для распознавания и API-ключ (если задан). За обработку данных на сервере отвечает его владелец.</string>
+    <string name="server_notice">В зависимости от функции на выбранный сервер отправляется текст или аудио. Если задан API-ключ, он тоже передаётся серверу. За обработку данных отвечает владелец сервера.</string>
     <string name="server_http_warning">HTTP не шифрует данные и ключ при передаче.</string>
     <string name="server_effort_medium">Средний</string>
     <string name="feature_on_server">Включено · %1$s</string>

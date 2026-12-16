@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <string name="settings_title">Settings</string>
     <string name="settings_back">Back</string>
     <string name="settings_edit_rows">Edit rows</string>
@@ -28,7 +28,7 @@
     <string name="settings_cancel">Cancel</string>
 
     <string name="settings_appearance">Appearance</string>
-    <string name="settings_voice_link_summary">Offline speech recognition, dictation and text processing</string>
+    <string name="settings_voice_link_summary">Speech recognition, microphone and dictation controls</string>
 
     <string name="keys_title">Keys</string>
     <string name="keys_link_summary">Shape of the "?123" and action keys</string>
@@ -68,14 +68,14 @@
 
     <string name="settings_voice">Voice input</string>
     <string name="settings_voice_status">Status</string>
-    <string name="settings_voice_summary">Tap the microphone in the top right corner of the keyboard and speak. The phone\'s system service, usually Google, recognizes the speech: audio may be sent to its servers. You can choose another option under Recognition.</string>
-    <string name="settings_voice_summary_remote">Tap the microphone in the top right corner of the keyboard and speak. Your server recognizes the speech: every phrase is sent there.</string>
-    <string name="settings_voice_summary_govorun">Tap the microphone in the top right corner of the keyboard and speak. Speech is recognized on the device by the Govorun app, without internet. Audio stays on the phone.</string>
+    <string name="settings_voice_summary">The system service recognizes speech and may send audio to its servers.</string>
+    <string name="settings_voice_summary_remote">Audio from each phrase is sent to the selected server.</string>
+    <string name="settings_voice_summary_govorun">Govorun recognizes Russian speech offline. Audio stays on your phone.</string>
     <string name="settings_system_ready">System recognition is ready · in the layout language</string>
     <string name="settings_system_unavailable">This phone has no system recognition: choose Govorun or your server</string>
     <string name="settings_engine">Recognition engine</string>
-    <string name="settings_engine_system">System (Google)</string>
-    <string name="settings_engine_system_summary">Works right away, in the layout language. Audio may go to Google servers</string>
+    <string name="settings_engine_system">System recognition</string>
+    <string name="settings_engine_system_summary">Uses the keyboard language. The system service may send audio to its servers.</string>
     <string name="settings_engine_govorun">Govorun</string>
     <string name="settings_engine_govorun_summary">A separate app, Russian only. Works without internet, but has to be installed and connected</string>
     <string name="settings_model_remote">Recognition on the server · needs internet</string>
@@ -90,15 +90,15 @@
     <string name="settings_microphone_granted">Microphone access is allowed</string>
     <string name="settings_microphone_needed">The keyboard needs access to the microphone</string>
     <string name="settings_microphone_allow">Allow microphone</string>
-    <string name="settings_microphone_why">Android does not let a keyboard ask for permissions, so voice input asks here. Audio is recorded only while you dictate.</string>
+    <string name="settings_microphone_why">The microphone is used only while you dictate.</string>
 
     <string name="settings_recognition">Recognition</string>
     <string name="settings_microphone">Microphone</string>
     <string name="settings_microphone_summary">For the next recording. Without a headset the phone is used</string>
     <string name="settings_microphone_phone">Phone</string>
     <string name="settings_microphone_headset">Headset, when connected</string>
-    <string name="settings_pause">Pause after speech</string>
-    <string name="settings_pause_summary">A long pause lets you speak slowly without breaking the phrase</string>
+    <string name="settings_pause">End-of-phrase pause</string>
+    <string name="settings_pause_summary">How long to wait in silence before ending a phrase.</string>
     <string name="settings_pause_auto">Auto</string>
     <string name="settings_pause_short">Short · 0.5 s</string>
     <string name="settings_pause_medium">Medium · 1 s</string>
@@ -110,8 +110,8 @@
     <string name="settings_mode">Finishing dictation</string>
     <string name="settings_mode_after_pause">After a pause</string>
     <string name="settings_mode_repeat_tap">Tap again</string>
-    <string name="settings_mode_after_pause_summary">Classic mode: every phrase is inserted after a pause</string>
-    <string name="settings_mode_repeat_tap_summary">Tap the microphone, finish speaking and tap it again to insert the text. × cancels</string>
+    <string name="settings_mode_after_pause_summary">Each phrase is inserted automatically.</string>
+    <string name="settings_mode_repeat_tap_summary">Tap the microphone again to insert the text. Tap × to cancel dictation.</string>
 
     <string name="settings_long_recording">Long recording</string>
     <string name="settings_voice_enabled">Voice input</string>
@@ -155,8 +155,8 @@
     <string name="feature_dictation">Dictation</string>
     <string name="feature_proofread">Proofreading</string>
     <string name="feature_off">Off</string>
-    <string name="feature_dictation_summary">Recognized text goes to the server and its answer is inserted. Works with any recognizer and dictation mode; in «After a pause» every phrase is improved on its own. Without an answer the recognized text is inserted</string>
-    <string name="feature_proofread_summary">A button next to the microphone sends the selection, or the whole text of the field, to the server and replaces it with the answer. The same button then brings the original back until you type again</string>
+    <string name="feature_dictation_summary">The server receives the transcript. The keyboard inserts the server\'s reply, or the original transcript if there\'s no reply. In "After a pause" mode, phrases are sent one at a time.</string>
+    <string name="feature_proofread_summary">The proofreading button sends the selection or the entire field to the server and replaces the text it sent with the reply. Tap again before you resume typing to restore the original.</string>
     <string name="feature_server">Server</string>
     <string name="feature_save">Save</string>
     <string name="server_enabled">Improve dictation</string>
@@ -198,7 +198,7 @@
     <string name="remote_enabled">Recognize on the server</string>
     <string name="remote_enabled_summary">Every phrase is sent to the server. If the server does not answer, the phrase is not inserted</string>
     <string name="remote_language">Speech language</string>
-    <string name="remote_language_summary" tools:ignore="TypographyDashes">ISO 639-1 code such as ru or en. Empty lets the server detect it</string>
+    <string name="remote_language_summary">Language code, such as ru or en. Leave blank for automatic detection.</string>
     <string name="remote_mode">What to send</string>
     <string name="remote_mode_raw">Voice only</string>
     <string name="remote_mode_raw_summary">The server gets the audio with no extra instructions</string>
@@ -308,7 +308,7 @@
     <string name="settings_prompts">Prompts</string>
     <string name="settings_prompts_link_summary">A collection of prompts for voice input and text improvement</string>
     <string name="prompts_section">Your prompts</string>
-    <string name="prompts_note">Give a prompt a short name and write its text. Then choose it on the pages of Dictation, Proofreading and Server recognition. Several prompts can be chosen in one place: their texts are joined into one.</string>
+    <string name="prompts_note">Choose prompts for dictation, proofreading or server recognition. If you select several, their text is combined.</string>
     <string name="prompts_empty">There are no prompts yet</string>
     <string name="prompt_results_section">Prompt results</string>
     <string name="prompt_results_keep">Keep prompt results</string>
@@ -366,7 +366,7 @@
     <string name="server_delete_used">«%1$s» will be removed from this device together with its saved API key. These will be turned off: %2$s.</string>
     <string name="server_picker_title">Server</string>
     <string name="server_picker_empty">Add a server first</string>
-    <string name="server_notice">Choosing this server for a function means you agree to send data to it: the text to improve, or the audio to recognize, and the API key (if set). The server owner is responsible for the data processing there.</string>
+    <string name="server_notice">Depending on the feature, the selected server receives text or audio. It also receives your API key if you\'ve set one. The server owner is responsible for processing the data.</string>
     <string name="server_http_warning">HTTP does not encrypt the data and the key on the way.</string>
     <string name="server_effort_medium">Medium</string>
     <string name="feature_on_server">On · %1$s</string>
