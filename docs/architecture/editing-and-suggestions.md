@@ -102,7 +102,7 @@ first, then replaces everything around the cursor up to large lookaround limits.
 In character mode, the optional pause after a word applies to the initial press and all repeats.
 `InputLogic` reports when a step has removed a whole word, and `DeleteKeyRepeat` delays the next
 repeat for at least the configured pause. The editor can confirm an asynchronous backspace on a
-selection update or before the next repeat.
+selection update or before the next repeat, and other edits discard that pending confirmation.
 Releasing Delete or leaving the input field cancels the repeat.
 
 ## Shift and capitalization

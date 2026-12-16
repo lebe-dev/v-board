@@ -101,6 +101,21 @@ class CompletedWordDeletionTest {
     }
 
     @Test
+    fun `typing after a deferred backspace discards its confirmation`() {
+        val deferredEditor =
+            object : TextEditor by editor {
+                override fun sendBackspace() = Unit
+            }
+        editor.commitText("a")
+        assertFalse(backspace(deferredEditor))
+
+        logic.typeCharacter(deferredEditor, "b")
+        editor.text.setLength(0)
+        editor.cursor = 0
+        assertFalse(logic.confirmCompletedWordDeletion(deferredEditor))
+    }
+
+    @Test
     fun `the editor can withhold surrounding text without blocking deletion`() {
         val restrictedEditor =
             object : TextEditor by editor {

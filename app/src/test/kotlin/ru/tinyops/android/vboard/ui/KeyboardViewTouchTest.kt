@@ -225,7 +225,6 @@ class KeyboardViewTouchTest {
 
     @Test
     fun `backspace fires on press and repeats while held`() {
-        completedWordSteps = setOf(1, 3)
         touch(MotionEvent.ACTION_DOWN, center(KeyType.BACKSPACE.name))
         ShadowLooper.idleMainLooper(400 + 50 * 3, TimeUnit.MILLISECONDS)
         touch(MotionEvent.ACTION_UP, center(KeyType.BACKSPACE.name), 600)
@@ -266,7 +265,7 @@ class KeyboardViewTouchTest {
     }
 
     @Test
-    fun `late word confirmation extends the repeat deadline and field changes cancel it`() {
+    fun `late word confirmation extends the repeat deadline`() {
         view.deleteRepeat.wordPauseMillis = 1000L
         touch(MotionEvent.ACTION_DOWN, center(KeyType.BACKSPACE.name))
         ShadowLooper.idleMainLooper(425, TimeUnit.MILLISECONDS)
@@ -275,9 +274,9 @@ class KeyboardViewTouchTest {
         view.deleteRepeat.onWordDeletionConfirmed()
         ShadowLooper.idleMainLooper(999, TimeUnit.MILLISECONDS)
         assertEquals(2, deleteSteps)
-        view.deleteRepeat.cancel()
-        ShadowLooper.idleMainLooper(1000, TimeUnit.MILLISECONDS)
-        assertEquals(2, deleteSteps)
+        ShadowLooper.idleMainLooper(1, TimeUnit.MILLISECONDS)
+        assertEquals(3, deleteSteps)
+        touch(MotionEvent.ACTION_UP, center(KeyType.BACKSPACE.name), 1425)
     }
 
     @Test

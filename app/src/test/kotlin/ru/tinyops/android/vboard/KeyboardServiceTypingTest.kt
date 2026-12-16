@@ -26,6 +26,7 @@ import ru.tinyops.android.vboard.core.layout.KeyType
 import ru.tinyops.android.vboard.core.layout.KeyboardMode
 import ru.tinyops.android.vboard.core.layout.Language
 import ru.tinyops.android.vboard.ui.KeyboardView
+import java.util.concurrent.TimeUnit
 
 /** Typing through the real service into a field: what ends up in the text, not how it looks. */
 @RunWith(RobolectricTestRunner::class)
@@ -272,6 +273,27 @@ class KeyboardServiceTypingTest {
         press(KeyType.SPACE)
         type("?")
         assertEquals("hi ?", disabledField.text)
+    }
+
+    @Test
+    fun `leaving or restarting input cancels a pending delete pause`() {
+        val (field, keyboard) =
+            start(inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        type("abc")
+        keyboard.deleteRepeat.wordPauseMillis = 1000L
+
+        keyboard.deleteRepeat.start(completedWordOnPress = true)
+        service.onFinishInputView(false)
+        ShadowLooper.idleMainLooper(2_000, TimeUnit.MILLISECONDS)
+        assertEquals("abc", field.text)
+
+        keyboard.deleteRepeat.wordPauseMillis = 1000L
+        keyboard.deleteRepeat.start(completedWordOnPress = true)
+        val info = EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT }
+        ReflectionHelpers.setField(service, "mInputEditorInfo", info)
+        service.onStartInputView(info, false)
+        ShadowLooper.idleMainLooper(2_000, TimeUnit.MILLISECONDS)
+        assertEquals("abc", field.text)
     }
 
     private companion object {

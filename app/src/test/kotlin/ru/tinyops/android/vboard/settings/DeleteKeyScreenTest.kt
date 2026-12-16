@@ -66,6 +66,16 @@ class DeleteKeyScreenTest {
         }
     }
 
+    @Test
+    fun `pause is clamped to the slider range`() {
+        val prefs = KeyboardPrefs(RuntimeEnvironment.getApplication())
+
+        prefs.wordDeletePauseMillis = -100
+        assertEquals(0, prefs.wordDeletePauseMillis)
+        prefs.wordDeletePauseMillis = 5000
+        assertEquals(2000, prefs.wordDeletePauseMillis)
+    }
+
     private fun SettingsActivity.pauseSlider() =
         semantics()
             .firstOrNull {

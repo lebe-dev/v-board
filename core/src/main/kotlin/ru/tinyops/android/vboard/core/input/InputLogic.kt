@@ -136,6 +136,7 @@ class InputLogic(
         raw: String,
         tap: TapPoint? = null,
     ) {
+        pendingWordDeletion = null
         val isWordCharacter = TextRules.isWordCharacter(raw)
         val text = if (isWordCharacter) TextRules.applyShift(raw, shift.state, locale) else raw
         autocorrect.clearUndo()
@@ -194,6 +195,7 @@ class InputLogic(
         editor: TextEditor,
         nowMillis: Long,
     ) {
+        pendingWordDeletion = null
         autocorrect.clearUndo()
         editor.beginBatchEdit()
         val corrected =
@@ -221,6 +223,7 @@ class InputLogic(
     }
 
     fun typeEnter(editor: TextEditor) {
+        pendingWordDeletion = null
         autocorrect.clearUndo()
         commitComposing(editor)
         phantomSpace = false
@@ -324,6 +327,7 @@ class InputLogic(
         editor: TextEditor,
         word: String,
     ) {
+        pendingWordDeletion = null
         autocorrect.clearUndo()
         when {
             misspelled != null && composing.isEmpty() -> {
@@ -362,6 +366,7 @@ class InputLogic(
 
     /** A gesture started: whatever is being composed becomes final. */
     fun startGesture(editor: TextEditor) {
+        pendingWordDeletion = null
         autocorrect.clearUndo()
         commitComposing(editor)
         clearCorrections()
@@ -375,6 +380,7 @@ class InputLogic(
         editor: TextEditor,
         words: List<String>,
     ) {
+        pendingWordDeletion = null
         val candidates = casedForShift(words, shift.state, locale)
         val word = candidates.firstOrNull() ?: return
         editor.beginBatchEdit()
@@ -477,6 +483,7 @@ class InputLogic(
 
     /** Commits the composing text, if any. */
     fun commitComposing(editor: TextEditor) {
+        pendingWordDeletion = null
         if (composing.isEmpty()) return
         editor.finishComposingText()
         resetComposing()
@@ -484,6 +491,7 @@ class InputLogic(
 
     /** The finger is about to move the cursor: what was typed is final and a next space starts afresh. */
     fun startCursorMove(editor: TextEditor) {
+        pendingWordDeletion = null
         autocorrect.clearUndo()
         commitComposing(editor)
         phantomSpace = false
