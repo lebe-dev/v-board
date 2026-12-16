@@ -3,7 +3,6 @@ schema: spec-driven
 context: |
   Use English for all OpenSpec artifacts, including change names, proposals, specs, designs, and tasks.
   Discuss specs with the user in their preferred language.
-  Design changes for Soika's single-binary deployment, with the frontend embedded in the backend.
   During implementation, use the current conversation as the coordinator's context.
   Delegate every implementation task to a subagent. Run at most four subagents concurrently.
   Each subagent implements its tasks on a separate feature branch in its own Git worktree.
