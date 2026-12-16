@@ -12,10 +12,12 @@
     <string name="settings_space_drag_speed_summary">Как быстро движется курсор, когда вы ведёте пальцем по клавиатуре или удерживаете его у края</string>
     <string name="settings_space_drag_summary_speed">%1$s · %2$d%%</string>
     <string name="settings_clipboard">Буфер обмена</string>
-    <string name="settings_clipboard_link_summary">Недавнее на панели подсказок и история буфера обмена</string>
-    <string name="settings_clipboard_off_summary">Кнопка буфера и недавние элементы скрыты, скопированное не сохраняется. Сохранённая история остаётся.</string>
-    <string name="settings_clipboard_strip">Показывать недавно скопированный текст и изображения на панели с подсказками</string>
-    <string name="settings_clipboard_extracted">Показывать ссылки, адреса почты и номера телефонов, найденные в недавно скопированном тексте</string>
+    <string name="settings_clipboard_link_summary">Недавно скопированное и история</string>
+    <string name="settings_clipboard_off_summary">Кнопка и недавние элементы скрыты. История сохранена, новые элементы в неё не добавляются.</string>
+    <string name="settings_clipboard_strip">Недавнее на панели над клавишами</string>
+    <string name="settings_clipboard_strip_summary">Показывать скопированный текст и изображения.</string>
+    <string name="settings_clipboard_extracted">Ссылки и контакты</string>
+    <string name="settings_clipboard_extracted_summary">Показывать ссылки, адреса электронной почты и номера телефонов из скопированного текста.</string>
     <string name="settings_clipboard_icon_place">Положение значка буфера обмена</string>
     <string name="settings_clipboard_history">Хранить историю буфера обмена</string>
     <string name="settings_clipboard_note">История остаётся на этом телефоне, хранит последние 30 элементов и пропускает то, что приложения помечают как конфиденциальное, например пароли. Скриншоты автоматически не собираются.</string>
@@ -210,8 +212,8 @@
     <string name="remote_prompt_summary">Подсказка модели: стиль, имена, термины. Whisper воспринимает её как образец, а не как команду, поэтому пишите промпты на языке своей речи</string>
     <string name="remote_prompt_error">Выберите промпт или режим «Только голос»</string>
 
-    <string name="settings_send_errors">Отправлять ошибки разработчику</string>
-    <string name="settings_send_errors_summary">Уходят только технические отчёты об ошибках: тип ошибки, место в коде, версия приложения и модель телефона. Ничего из того, что вы набираете или говорите, буфер обмена, адреса, ключи и другие личные данные не отправляются. По умолчанию выключено.</string>
+    <string name="settings_send_errors">Отправлять отчёты об ошибках</string>
+    <string name="settings_send_errors_summary">Разработчик получает тип ошибки, место сбоя в коде, версию приложения и модель телефона. Из отчётов исключаются набранный текст, аудио, содержимое буфера, адреса и ключи. По умолчанию выключено.</string>
     <string name="settings_typing">Набор текста</string>
     <string name="settings_autocorrect">Автокоррекция</string>
     <string name="autocorrect_capitalize">Заглавная буква автоматически</string>
@@ -276,7 +278,7 @@
     <string name="backup_export">Экспорт настроек</string>
     <string name="backup_export_summary">Сохранить все настройки в JSON-файл</string>
     <string name="backup_export_keys">Включить API-ключи серверов</string>
-    <string name="backup_export_keys_warning">По умолчанию API-ключи в файл не попадают. Если их включить, они будут в файле открытым текстом: любой, у кого окажется файл, сможет пользоваться вашими серверами за ваш счёт.</string>
+    <string name="backup_export_keys_warning">Если включить API-ключи, они сохранятся в файле без шифрования. Любой, у кого есть файл, сможет делать запросы за ваш счёт.</string>
     <string name="backup_export_confirm">Экспортировать</string>
     <string name="backup_import_no_keys">В файле нет API-ключей: серверы, которые уже есть на телефоне, сохранят свои ключи, для новых ключ нужно будет ввести.</string>
     <string name="backup_export_done">Настройки экспортированы</string>
@@ -433,7 +435,7 @@
     <string name="custom_button_group_count">Кнопок: %1$d</string>
     <string name="custom_button_manage">Управление</string>
     <string name="custom_button_delete">Удалить кнопку</string>
-    <string name="custom_buttons_note">Кнопки клавиатуры стоят в полосе над клавишами, пока в поле есть текст и нет подсказок, а кнопки полноэкранного режима — на панели над текстом. Показывается столько, сколько помещается, в этом порядке. Перетащите значки, чтобы расставить кнопки. В полях паролей кнопок нет</string>
+    <string name="custom_buttons_note">Перетащите кнопки, чтобы изменить порядок. На панели над клавишами видны те, что помещаются. Подсказки слов могут занять их место. В полноэкранном режиме кнопки находятся над текстом. В полях паролей кнопки скрыты.</string>
     <string name="custom_button_no_action">Нет действия</string>
     <string name="custom_button_no_action_summary">На этот жест кнопка не реагирует</string>
     <string name="custom_button_tap">По нажатию</string>
@@ -481,8 +483,8 @@
     <string name="custom_button_visibility">Отображение</string>
     <string name="custom_button_visibility_text">Когда есть текст</string>
     <string name="custom_button_visibility_text_summary">В пустом поле кнопки нет</string>
-    <string name="custom_button_visibility_always">Всегда</string>
-    <string name="custom_button_visibility_always_summary">В том числе в пустом поле. Подсказки слов всё равно её заменяют, а в полях паролей кнопок нет</string>
+    <string name="custom_button_visibility_always">Даже в пустом поле</string>
+    <string name="custom_button_visibility_always_summary">Подсказки слов могут занять место кнопки. В полях паролей кнопка скрыта.</string>
     <string name="custom_button_visibility_fullscreen">Только в полноэкранном режиме</string>
     <string name="custom_button_visibility_fullscreen_summary">Стоит на панели над текстом, а не в полосе над клавишами. Полноэкранный режим включается в разделе «Набор текста»</string>
     <string name="settings_suggestions">Подсказки</string>
@@ -522,7 +524,7 @@
     <string name="app_log_link_on">Включён</string>
     <string name="app_log_enable">Вести журнал ошибок</string>
     <string name="app_log_enable_summary">Записывает ошибки и сбои приложения, чтобы их можно было посмотреть здесь. По умолчанию выключено.</string>
-    <string name="app_log_local_note">Журнал пишется только на этом телефоне и никуда не отправляется. Записи старше недели удаляются автоматически.</string>
+    <string name="app_log_local_note">Журнал хранится на телефоне до 7 дней. Вы можете вручную сохранить или отправить его.</string>
     <string name="app_log_empty">Ошибок пока нет.</string>
     <string name="app_log_entries">Ошибки</string>
     <string name="app_log_copy">Копировать</string>
@@ -564,7 +566,7 @@
     <string name="updates_link_weekly">Проверка раз в неделю</string>
     <string name="updates_link_available">Доступна версия %1$s</string>
     <string name="updates_auto">Проверять автоматически</string>
-    <string name="updates_auto_summary">В фоне и без уведомлений: о новой версии скажет плашка вверху настроек</string>
+    <string name="updates_auto_summary">Проверяет обновления в фоне. Новая версия появится вверху настроек без уведомления.</string>
     <string name="updates_beta">Бета-версии</string>
     <string name="updates_beta_summary">Предлагать и версии, которые ещё тестируются; в них возможны ошибки</string>
     <string name="updates_interval">Как часто</string>
@@ -604,7 +606,7 @@
         <item quantity="many">%d фраз</item>
         <item quantity="other">%d фразы</item>
     </plurals>
-    <string name="quick_replies_note">Фразы, которые вы часто набираете. Поставьте их на настраиваемую кнопку с действием «Быстрые ответы»: нажатие на кнопку открывает список, нажатие на фразу вставляет её.</string>
+    <string name="quick_replies_note">Сохраните частые фразы и выберите их для кнопки с действием "Быстрые ответы".</string>
     <string name="quick_replies_section">Фразы</string>
     <string name="quick_replies_empty">Фраз пока нет</string>
     <string name="quick_reply_add">Добавить фразу</string>
@@ -669,11 +671,11 @@
     <string name="integrations_title">Интеграции</string>
     <string name="integrations_link_summary">Синхронизация буфера обмена через Unison</string>
     <string name="unison_title">Unison</string>
-    <string name="unison_summary">Отправлять скопированное на другие устройства и показывать скопированное там на полосе подсказок</string>
+    <string name="unison_summary">Отправляет скопированное на другие устройства и показывает полученное на панели над клавишами</string>
     <string name="unison_status_missing">Unison не установлен</string>
     <string name="unison_status_refused">Unison подписан неизвестным ключом</string>
     <string name="unison_note">Скопированное из полей паролей, приватных полей и помеченное как секретное никогда не отправляется. Синхронизацию можно приостановить в панели буфера обмена на клавиатуре.</string>
-    <string name="swipe_log_title">Журнал свободного набора</string>
+    <string name="swipe_log_title">Журнал жестов</string>
     <string name="swipe_log_link_on">Запись включена (%1$d)</string>
     <plurals name="swipe_log_link_saved">
         <item quantity="one">Выключен, сохранён %1$d жест</item>
@@ -684,7 +686,7 @@
     <string name="swipe_log_enable">Записывать жесты при обычном наборе</string>
     <string name="swipe_log_enable_summary">Автоматически выключается через 4 часа</string>
     <string name="swipe_log_enable_until">Выключится автоматически в %1$s</string>
-    <string name="swipe_log_privacy">Записывает завершённые жесты slide to type, предложенные слова с оценками и то, выбрали ли вы другую подсказку или перенабрали слово. Хранит не более 500 последних жестов только на телефоне, не пишет поля паролей и приватные поля, не попадает в отчёты об ошибках и выгружается только вручную.</string>
+    <string name="swipe_log_privacy">Хранит на телефоне до 500 жестов, предложенные слова с оценками, слово перед жестом и итоговое слово, в том числе если вы перенабрали его. Поля паролей и приватные поля исключены. Журнал можно выгрузить вручную. В отчёты об ошибках он не включается.</string>
     <string name="swipe_log_empty">Жестов пока нет</string>
     <string name="swipe_log_status">Записано %1$d из %2$d жестов (выбрана другая подсказка: %3$d, перенабрано: %4$d)</string>
     <string name="swipe_log_share">Поделиться архивом</string>

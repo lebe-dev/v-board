@@ -1,5 +1,6 @@
 package ru.tinyops.android.vboard.settings
 
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,6 +55,7 @@ private fun ClipboardOptions(prefs: ClipboardPrefs) {
             SettingsSwitchRow(
                 title = stringResource(R.string.settings_clipboard_strip),
                 checked = strip,
+                supporting = { Text(stringResource(R.string.settings_clipboard_strip_summary)) },
                 onCheckedChange = {
                     strip = it
                     prefs.showOnStrip = it
@@ -64,6 +66,7 @@ private fun ClipboardOptions(prefs: ClipboardPrefs) {
             SettingsSwitchRow(
                 title = stringResource(R.string.settings_clipboard_extracted),
                 checked = extracted,
+                supporting = { Text(stringResource(R.string.settings_clipboard_extracted_summary)) },
                 enabled = strip,
                 onCheckedChange = {
                     extracted = it

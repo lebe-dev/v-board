@@ -18,10 +18,12 @@
     <string name="settings_space_drag_speed_summary">How fast the cursor moves while you slide your finger or hold it near an edge</string>
     <string name="settings_space_drag_summary_speed">%1$s · %2$d%%</string>
     <string name="settings_clipboard">Clipboard</string>
-    <string name="settings_clipboard_link_summary">Recent clips on the suggestion strip and the clipboard history</string>
-    <string name="settings_clipboard_off_summary">The clipboard button and recent clips are hidden, and copied items are not saved. The saved history is kept.</string>
-    <string name="settings_clipboard_strip">Show recently copied text and images on the suggestion strip</string>
-    <string name="settings_clipboard_extracted">Show links, e-mail addresses and phone numbers found in the recently copied text</string>
+    <string name="settings_clipboard_link_summary">Recent clips and history</string>
+    <string name="settings_clipboard_off_summary">The button and recent clips are hidden. Your saved history is kept. New clips aren\'t added.</string>
+    <string name="settings_clipboard_strip">Recent clips on the suggestion strip</string>
+    <string name="settings_clipboard_strip_summary">Show copied text and images.</string>
+    <string name="settings_clipboard_extracted">Links and contact details</string>
+    <string name="settings_clipboard_extracted_summary">Show links, email addresses and phone numbers from copied text.</string>
     <string name="settings_clipboard_icon_place">Clipboard icon position</string>
     <string name="settings_clipboard_history">Keep the clipboard history</string>
     <string name="settings_clipboard_note">The history stays on this phone, holds the last 30 items and skips what apps mark as sensitive, such as passwords. Screenshots are not collected automatically.</string>
@@ -208,8 +210,8 @@
     <string name="remote_prompt_summary">A hint for the model: style, names, terms. Whisper takes it as a sample rather than a command, so write it in the language of your speech</string>
     <string name="remote_prompt_error">Choose a prompt or the «Voice only» mode</string>
 
-    <string name="settings_send_errors">Send errors to the developer</string>
-    <string name="settings_send_errors_summary">Only technical error reports are sent: the kind of error, the place in the code, the app version and the phone model. Nothing you type or say, no clipboard, no addresses, keys or other personal data. Off by default.</string>
+    <string name="settings_send_errors">Send error reports</string>
+    <string name="settings_send_errors_summary">The developer receives the error type, where it occurred in the code, the app version and the phone model. Reports exclude typed text, audio, clipboard contents, addresses and keys. Off by default.</string>
     <string name="settings_typing">Typing</string>
     <string name="settings_autocorrect">Autocorrect</string>
     <string name="autocorrect_capitalize">Capitalize automatically</string>
@@ -274,7 +276,7 @@
     <string name="backup_export">Export settings</string>
     <string name="backup_export_summary">Save all settings to a JSON file</string>
     <string name="backup_export_keys">Include server API keys</string>
-    <string name="backup_export_keys_warning">API keys are left out by default. If you include them, they are stored in the file as plain text: anyone who gets the file can use your servers at your expense.</string>
+    <string name="backup_export_keys_warning">If you include API keys, they\'ll be saved in the file without encryption. Anyone with the file can make requests at your expense.</string>
     <string name="backup_export_confirm">Export</string>
     <string name="backup_import_no_keys">The file has no API keys: servers already on this phone keep their keys, new ones will need a key entered.</string>
     <string name="backup_export_done">Settings exported</string>
@@ -427,7 +429,7 @@
     <string name="custom_button_group_count">Buttons: %1$d</string>
     <string name="custom_button_manage">Manage</string>
     <string name="custom_button_delete">Delete the button</string>
-    <string name="custom_buttons_note">Keyboard buttons stand on the strip above the keys while the field has text and no words are suggested, full screen buttons on the panel above the text. As many as fit are shown, in this order. Drag the icons to arrange them. There are no buttons in password fields</string>
+    <string name="custom_buttons_note">Drag buttons to reorder them. The suggestion strip shows as many as fit. Word suggestions can take their place. In full screen, buttons appear above the text. Buttons are hidden in password fields.</string>
     <string name="custom_button_no_action">No action</string>
     <string name="custom_button_no_action_summary">Nothing happens on this gesture</string>
     <string name="custom_button_tap">On tap</string>
@@ -475,8 +477,8 @@
     <string name="custom_button_visibility">Display</string>
     <string name="custom_button_visibility_text">When there is text</string>
     <string name="custom_button_visibility_text_summary">Hidden while the field is empty</string>
-    <string name="custom_button_visibility_always">Always</string>
-    <string name="custom_button_visibility_always_summary">Also in an empty field. Word suggestions still replace it, and password fields have no buttons</string>
+    <string name="custom_button_visibility_always">Even in empty fields</string>
+    <string name="custom_button_visibility_always_summary">Word suggestions can take the button\'s place. The button is hidden in password fields.</string>
     <string name="custom_button_visibility_fullscreen">Only in full screen</string>
     <string name="custom_button_visibility_fullscreen_summary">Stands on the panel above the text, not on the strip above the keys. The full screen mode is turned on under Typing</string>
     <string name="settings_suggestions">Suggestions</string>
@@ -516,7 +518,7 @@
     <string name="app_log_link_on">On</string>
     <string name="app_log_enable">Keep an error log</string>
     <string name="app_log_enable_summary">Records errors and crashes of the app so you can look them up here. Off by default.</string>
-    <string name="app_log_local_note">The log is written only on this phone and is never sent anywhere. Entries older than a week are deleted automatically.</string>
+    <string name="app_log_local_note">The log stays on your phone for up to 7 days. You can save or share it manually.</string>
     <string name="app_log_empty">No errors recorded.</string>
     <string name="app_log_entries">Errors</string>
     <string name="app_log_copy">Copy</string>
@@ -558,7 +560,7 @@
     <string name="updates_link_weekly">Checked once a week</string>
     <string name="updates_link_available">Version %1$s is available</string>
     <string name="updates_auto">Check automatically</string>
-    <string name="updates_auto_summary">In the background, without notifications: a new version is shown at the top of the settings</string>
+    <string name="updates_auto_summary">Checks for updates in the background. New versions appear at the top of Settings without a notification.</string>
     <string name="updates_beta">Beta versions</string>
     <string name="updates_beta_summary">Also offer versions that are still being tested; they may have bugs</string>
     <string name="updates_interval">How often</string>
@@ -596,7 +598,7 @@
         <item quantity="one">%d phrase</item>
         <item quantity="other">%d phrases</item>
     </plurals>
-    <string name="quick_replies_note">Phrases you often type. Put them on a custom button with the «Quick replies» action: a tap on the button opens the list, and a tap on a phrase inserts it.</string>
+    <string name="quick_replies_note">Save frequently used phrases and choose them for a button with the "Quick replies" action.</string>
     <string name="quick_replies_section">Phrases</string>
     <string name="quick_replies_empty">No phrases yet</string>
     <string name="quick_reply_add">Add a phrase</string>
@@ -661,11 +663,11 @@
     <string name="integrations_title">Integrations</string>
     <string name="integrations_link_summary">Clipboard sync with Unison</string>
     <string name="unison_title">Unison</string>
-    <string name="unison_summary">Send what you copy to your other devices and offer what was copied there on the suggestion strip</string>
+    <string name="unison_summary">Sends copied items to your other devices and shows incoming clips on the suggestion strip</string>
     <string name="unison_status_missing">Unison is not installed</string>
     <string name="unison_status_refused">Unison is signed with an unrecognized key</string>
     <string name="unison_note">Copies from password fields, private fields and items marked sensitive are never sent. The sync can be paused from the clipboard panel of the keyboard.</string>
-    <string name="swipe_log_title">Free typing swipe log</string>
+    <string name="swipe_log_title">Swipe log</string>
     <string name="swipe_log_link_on">Recording (%1$d)</string>
     <plurals name="swipe_log_link_saved">
         <item quantity="one">Off, %1$d gesture saved</item>
@@ -674,7 +676,7 @@
     <string name="swipe_log_enable">Record free typing gestures</string>
     <string name="swipe_log_enable_summary">Turns off automatically after 4 hours</string>
     <string name="swipe_log_enable_until">Turns off automatically at %1$s</string>
-    <string name="swipe_log_privacy">Records only completed slide-to-type gestures, their suggestions, score details and whether you picked another suggestion or retyped the word. Keeps at most 500 recent gestures on this phone, skips password and incognito fields, never goes into error reports and is exported only when you share or save it.</string>
+    <string name="swipe_log_privacy">Stores up to 500 gestures on your phone, along with scored suggestions, the preceding word and the final word, including when you retype it. Password and private fields are excluded. You can export the log manually. It\'s excluded from error reports.</string>
     <string name="swipe_log_empty">No gestures recorded yet</string>
     <string name="swipe_log_status">Gestures recorded: %1$d of %2$d (picked another suggestion: %3$d, retyped: %4$d)</string>
     <string name="swipe_log_share">Share archive</string>
